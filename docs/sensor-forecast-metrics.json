@@ -1,0 +1,50 @@
+{
+  "temperature": {
+    "status": "available",
+    "train_rows": 1310,
+    "validation_rows": 437,
+    "test_rows": 437,
+    "selected_min_samples_leaf": 1,
+    "mae": 0.14073760396495635,
+    "rmse": 0.7587102394382318,
+    "r2": -0.6556976928009608,
+    "baseline_mae": 0.25470011337968557,
+    "beats_baseline": true
+  },
+  "tds": {
+    "status": "available",
+    "train_rows": 1310,
+    "validation_rows": 437,
+    "test_rows": 437,
+    "selected_min_samples_leaf": 2,
+    "mae": 0.031461225476851776,
+    "rmse": 0.04013447177219886,
+    "r2": -0.05798231056427894,
+    "baseline_mae": 0.04409731339801812,
+    "beats_baseline": true
+  },
+  "turbidity": {
+    "status": "available",
+    "train_rows": 1310,
+    "validation_rows": 437,
+    "test_rows": 437,
+    "selected_min_samples_leaf": 4,
+    "mae": 0.15214881403918262,
+    "rmse": 0.19037682651246224,
+    "r2": -0.01991160371874634,
+    "baseline_mae": 0.20500001300783308,
+    "beats_baseline": true
+  },
+  "waterLevel": {
+    "status": "not_deployed_beats_baseline_false",
+    "train_rows": 1310,
+    "validation_rows": 437,
+    "test_rows": 437,
+    "selected_min_samples_leaf": 4,
+    "mae": 2.814544439079063,
+    "rmse": 5.68941325545509,
+    "r2": -1.1423937060380895,
+    "baseline_mae": 1.3428705776324306,
+    "beats_baseline": false
+  }
+}
