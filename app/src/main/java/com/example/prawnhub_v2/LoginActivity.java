@@ -29,6 +29,7 @@ public class LoginActivity extends AppCompatActivity {
     private Button loginButton;
     private Button showPasswordButton;
     private boolean passwordVisible = false;
+    private boolean openingAdminDashboard;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,7 +55,7 @@ public class LoginActivity extends AppCompatActivity {
 
         if (auth.getCurrentUser() != null) {
             loginButton.setEnabled(false);
-            verifyAdminAndOpen(auth.getCurrentUser().getUid(), auth.getCurrentUser().getEmail());
+            verifyAdminAndOpen(auth.getCurrentUser().getUid());
             return;
         }
     }
@@ -72,9 +73,12 @@ public class LoginActivity extends AppCompatActivity {
         errorText.setVisibility(View.GONE);
         auth.signInWithEmailAndPassword(email, password)
                 .addOnSuccessListener(result -> {
-                    verifyAdminAndOpen(result.getUser().getUid(), email);
+                    verifyAdminAndOpen(result.getUser().getUid());
                 })
                 .addOnFailureListener(error -> {
+                    if (!isActiveScreen()) {
+                        return;
+                    }
                     loginButton.setEnabled(true);
                     showError("Login failed. Check your Firebase user and password.");
                 });
@@ -87,8 +91,16 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
         auth.sendPasswordResetEmail(email)
-                .addOnSuccessListener(unused -> Toast.makeText(this, "Password reset email sent.", Toast.LENGTH_SHORT).show())
-                .addOnFailureListener(error -> showError("Reset failed: " + error.getMessage()));
+                .addOnSuccessListener(unused -> {
+                    if (isActiveScreen()) {
+                        Toast.makeText(this, "Password reset email sent.", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .addOnFailureListener(error -> {
+                    if (isActiveScreen()) {
+                        showError("Reset failed: " + error.getMessage());
+                    }
+                });
     }
 
     private void togglePasswordVisibility() {
@@ -106,58 +118,55 @@ public class LoginActivity extends AppCompatActivity {
         errorText.setVisibility(View.VISIBLE);
     }
 
-    private void verifyAdminAndOpen(String uid, String email) {
+    private void verifyAdminAndOpen(String uid) {
+        if (!isActiveScreen() || openingAdminDashboard) {
+            return;
+        }
         DatabaseReference usersRef = FirebaseDatabase.getInstance().getReference().child("users");
-        usersRef.child(uid).child("role").addListenerForSingleValueEvent(new ValueEventListener() {
+        usersRef.child(uid).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                String role = snapshot.getValue(String.class);
-                if ("admin".equalsIgnoreCase(role)) {
+                if (!isActiveScreen() || openingAdminDashboard) {
+                    return;
+                }
+                String role = snapshot.child("role").getValue(String.class);
+                String status = snapshot.child("status").getValue(String.class);
+                if ("admin".equalsIgnoreCase(role) && "active".equalsIgnoreCase(status)) {
                     SessionStore.setRole(LoginActivity.this, "admin");
                     openAdminDashboard();
                     return;
                 }
-                verifyAdminByEmail(usersRef, uid, email);
+                rejectAdminLogin("This account is not an active administrator.");
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                verifyAdminByEmail(usersRef, uid, email);
+                if (!isActiveScreen() || openingAdminDashboard) {
+                    return;
+                }
+                rejectAdminLogin("Could not verify administrator access: " + error.getMessage());
             }
         });
     }
 
-    private void verifyAdminByEmail(DatabaseReference usersRef, String uid, String email) {
-        usersRef.orderByChild("email").equalTo(email).addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                for (DataSnapshot child : snapshot.getChildren()) {
-                    String role = child.child("role").getValue(String.class);
-                    if ("admin".equalsIgnoreCase(role)) {
-                        usersRef.child(uid).child("email").setValue(email);
-                        usersRef.child(uid).child("role").setValue("admin");
-                        SessionStore.setRole(LoginActivity.this, "admin");
-                        openAdminDashboard();
-                        return;
-                    }
-                }
-                auth.signOut();
-                loginButton.setEnabled(true);
-                showError("This account is not registered as an admin.");
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                auth.signOut();
-                loginButton.setEnabled(true);
-                showError("Could not verify admin role.");
-            }
-        });
+    private void rejectAdminLogin(String message) {
+        if (!isActiveScreen() || openingAdminDashboard) return;
+        auth.signOut();
+        loginButton.setEnabled(true);
+        showError(message);
     }
 
     private void openAdminDashboard() {
+        if (!isActiveScreen() || openingAdminDashboard) {
+            return;
+        }
+        openingAdminDashboard = true;
         Intent intent = new Intent(this, AdminDashboardActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
+    }
+
+    private boolean isActiveScreen() {
+        return !isFinishing() && !isDestroyed();
     }
 }

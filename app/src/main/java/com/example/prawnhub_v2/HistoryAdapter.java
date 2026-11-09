@@ -6,21 +6,29 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryViewHolder> {
-    private List<HistoryItem> items = new ArrayList<>();
+public class HistoryAdapter extends ListAdapter<HistoryItem, HistoryAdapter.HistoryViewHolder> {
     private final SimpleDateFormat timeFormat = new SimpleDateFormat("hh:mm:ss a", Locale.US);
 
-    public void submitList(List<HistoryItem> nextItems) {
-        items = new ArrayList<>(nextItems);
-        notifyDataSetChanged();
+    public HistoryAdapter() {
+        super(new DiffUtil.ItemCallback<HistoryItem>() {
+            @Override public boolean areItemsTheSame(@NonNull HistoryItem oldItem, @NonNull HistoryItem newItem) {
+                return oldItem.id.equals(newItem.id);
+            }
+            @Override public boolean areContentsTheSame(@NonNull HistoryItem oldItem, @NonNull HistoryItem newItem) {
+                return oldItem.timestamp.equals(newItem.timestamp)
+                        && oldItem.parameter.equals(newItem.parameter)
+                        && Float.compare(oldItem.value, newItem.value) == 0
+                        && oldItem.status.equals(newItem.status);
+            }
+        });
     }
 
     @NonNull
@@ -32,7 +40,7 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryV
 
     @Override
     public void onBindViewHolder(@NonNull HistoryViewHolder holder, int position) {
-        HistoryItem item = items.get(position);
+        HistoryItem item = getItem(position);
         holder.parameter.setText("Sensor: " + formatParameter(item.parameter));
         holder.timestamp.setText("Timestamp: " + formatTime(item.timestamp));
         holder.value.setText(String.format(Locale.US, "Value: %.1f%s", item.value, unitFor(item.parameter)));
@@ -41,7 +49,7 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.HistoryV
 
     @Override
     public int getItemCount() {
-        return items.size();
+        return super.getItemCount();
     }
 
     private String formatParameter(String raw) {

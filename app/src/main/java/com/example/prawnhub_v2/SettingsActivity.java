@@ -31,6 +31,8 @@ import java.util.Map;
 
 public class SettingsActivity extends BaseNavActivity {
     private DatabaseReference rootRef;
+    private DatabaseReference settingsRef;
+    private DatabaseReference thresholdsRef;
     private EditText feedTimeInput;
     private EditText feedIntervalInput;
     private RangeSlider temperatureRangeSlider;
@@ -60,11 +62,14 @@ public class SettingsActivity extends BaseNavActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
 
-        isAdminMode = "admin".equalsIgnoreCase(SessionStore.getRole(this));
+        isAdminMode = "admin".equalsIgnoreCase(SessionStore.getRole(this))
+                && FirebaseAuth.getInstance().getCurrentUser() != null;
         if (!isAdminMode) {
             setupBottomNav();
         }
         rootRef = FirebaseDatabase.getInstance().getReference();
+        settingsRef = rootRef.child("settings");
+        thresholdsRef = rootRef.child("thresholds");
         bindViews();
         applyRoleMode();
         bindThresholdSliders();
@@ -124,8 +129,8 @@ public class SettingsActivity extends BaseNavActivity {
         }
         saveButton.setVisibility(android.view.View.VISIBLE);
         logoutButton.setText(isAdminMode ? "Logout" : "Back to Roles");
-        setEditable(feedTimeInput, true);
-        setEditable(feedIntervalInput, true);
+        setEditable(feedTimeInput, isAdminMode);
+        setEditable(feedIntervalInput, isAdminMode);
         temperatureRangeSlider.setEnabled(isAdminMode);
         salinityRangeSlider.setEnabled(isAdminMode);
         turbidityLimitSlider.setEnabled(isAdminMode);
@@ -133,7 +138,7 @@ public class SettingsActivity extends BaseNavActivity {
         soundSwitch.setEnabled(true);
         vibrateSwitch.setEnabled(true);
         pushSwitch.setEnabled(true);
-        midnightFeedSwitch.setEnabled(true);
+        midnightFeedSwitch.setEnabled(isAdminMode);
     }
 
     private void setEditable(EditText input, boolean enabled) {
@@ -171,11 +176,11 @@ public class SettingsActivity extends BaseNavActivity {
     }
 
     private void loadSettings() {
-        rootRef.addListenerForSingleValueEvent(new ValueEventListener() {
+        settingsRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                DataSnapshot settings = snapshot.child("settings");
-                DataSnapshot thresholds = snapshot.child("thresholds");
+                DataSnapshot settings = snapshot;
+                DataSnapshot thresholds = snapshot;
 
                 float minTemperature = getFloat(thresholds, "minTemperature", getFloat(thresholds, "temperature/min", getFloat(settings, "min_temp", getNestedFloat(settings, "temperature", "min", 28f))));
                 float maxTemperature = getFloat(thresholds, "maxTemperature", getFloat(thresholds, "temperature/max", getFloat(settings, "max_temp", getNestedFloat(settings, "temperature", "max", 32f))));
@@ -199,12 +204,29 @@ public class SettingsActivity extends BaseNavActivity {
                 midnightFeedSwitch.setChecked(getBoolean(settings, "midnight_feeding", false));
                 saveNotificationPreferencesLocally();
                 applySavedThemeSelection();
+                loadThresholds();
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                Toast.makeText(SettingsActivity.this, "Could not load settings.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(SettingsActivity.this, "Could not load settings: " + error.getMessage(), Toast.LENGTH_LONG).show();
             }
+        });
+    }
+
+    private void loadThresholds() {
+        thresholdsRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override public void onDataChange(@NonNull DataSnapshot thresholds) {
+                float minTemp=getFloat(thresholds,"minTemperature",getNestedFloat(thresholds,"temperature","min",temperatureRangeSlider.getValues().get(0)));
+                float maxTemp=getFloat(thresholds,"maxTemperature",getNestedFloat(thresholds,"temperature","max",temperatureRangeSlider.getValues().get(1)));
+                float minSal=getFloat(thresholds,"minSalinity",getNestedFloat(thresholds,"salinity","min",salinityRangeSlider.getValues().get(0)));
+                float maxSal=getFloat(thresholds,"maxSalinity",getNestedFloat(thresholds,"salinity","max",salinityRangeSlider.getValues().get(1)));
+                float minTurb=getFloat(thresholds,"minTurbidity",getNestedFloat(thresholds,"turbidity","min",turbidityLimitSlider.getValues().get(0)));
+                float maxTurb=getFloat(thresholds,"maxTurbidity",getNestedFloat(thresholds,"turbidity","max",turbidityLimitSlider.getValues().get(1)));
+                float overflow=getFloat(thresholds,"overflowLimit",getNestedFloat(thresholds,"water_level","max",overflowLimitSlider.getValue()));
+                setRangeSliderValues(temperatureRangeSlider,minTemp,maxTemp);setRangeSliderValues(salinityRangeSlider,minSal,maxSal);setRangeSliderValues(turbidityLimitSlider,minTurb,maxTurb);overflowLimitSlider.setValue(clampToSlider(overflowLimitSlider,overflow));updateThresholdLabels();
+            }
+            @Override public void onCancelled(@NonNull DatabaseError error) { Toast.makeText(SettingsActivity.this,"Could not load thresholds: "+error.getMessage(),Toast.LENGTH_LONG).show(); }
         });
     }
 
@@ -260,6 +282,11 @@ public class SettingsActivity extends BaseNavActivity {
     }
 
     private void saveSettings() {
+        if (!isAdminMode) {
+            saveNotificationPreferencesLocally();
+            Toast.makeText(this, "Notification preferences saved.", Toast.LENGTH_SHORT).show();
+            return;
+        }
         if (!validateInputs()) {
             Toast.makeText(this, "Fill in feeding settings before saving.", Toast.LENGTH_SHORT).show();
             return;

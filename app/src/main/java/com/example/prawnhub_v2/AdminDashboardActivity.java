@@ -12,6 +12,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.ValueEventListener;
 
 import java.util.Locale;
@@ -24,20 +25,47 @@ public class AdminDashboardActivity extends androidx.appcompat.app.AppCompatActi
     private TextView feedTimeValue;
     private TextView feedIntervalValue;
     private TextView midnightFeedValue;
+    private DatabaseReference temperatureRef, salinityRef, waterLevelRef, turbidityRef;
+    private DatabaseReference settingsRef;
+    private ValueEventListener temperatureListener, salinityListener, waterLevelListener, turbidityListener;
+    private ValueEventListener feedingSettingsListener;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (!"admin".equalsIgnoreCase(SessionStore.getRole(this))) {
-            finish();
+        if (!"admin".equalsIgnoreCase(SessionStore.getRole(this))
+                || FirebaseAuth.getInstance().getCurrentUser() == null) {
+            SessionStore.clear(this);
+            openRoleSelection();
             return;
         }
         setContentView(R.layout.activity_admin_dashboard);
 
         bindViews();
         bindActions();
+        DatabaseReference shrimpHubRef = FirebaseDatabase.getInstance().getReference().child("ShrimpHub");
+        temperatureRef = shrimpHubRef.child("temperature");
+        salinityRef = shrimpHubRef.child("tds");
+        waterLevelRef = shrimpHubRef.child("waterLevel");
+        turbidityRef = shrimpHubRef.child("turbidity");
+        settingsRef = FirebaseDatabase.getInstance().getReference().child("settings");
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
         listenToSensorSummary();
         listenToFeedingSettings();
+    }
+
+    @Override
+    protected void onStop() {
+        removeSensorListeners();
+        if (feedingSettingsListener != null) {
+            settingsRef.removeEventListener(feedingSettingsListener);
+            feedingSettingsListener = null;
+        }
+        super.onStop();
     }
 
     private void bindViews() {
@@ -67,40 +95,32 @@ public class AdminDashboardActivity extends androidx.appcompat.app.AppCompatActi
     }
 
     private void listenToSensorSummary() {
-        FirebaseDatabase.getInstance().getReference().child("aquarium").addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot aquarium) {
-                float temperature = getFloat(aquarium, "temp_val", 0f);
-                float salinity = getFloat(aquarium, "salinity_val", getFloat(aquarium, "tds_val", 0f));
-                float waterLevel = getFloat(aquarium, "water_lvl", 0f);
-                float turbidity = getFloat(aquarium, "turb_val", 0f);
-                renderSensorSummary(temperature, salinity, waterLevel, turbidity);
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                Toast.makeText(AdminDashboardActivity.this, "Sensor summary unavailable.", Toast.LENGTH_SHORT).show();
-            }
-        });
-
-        FirebaseDatabase.getInstance().getReference().child("ShrimpHub").addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot shrimpHub) {
-                if (!shrimpHub.exists()) {
-                    return;
-                }
-                float temperature = getFloat(shrimpHub, "temperature", 0f);
-                float salinity = getFloat(shrimpHub, "tds", 0f);
-                float waterLevel = getFloat(shrimpHub, "waterLevel", 0f);
-                float turbidity = getFloat(shrimpHub, "turbidity", 0f);
-                renderSensorSummary(temperature, salinity, waterLevel, turbidity);
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-            }
-        });
+        temperatureListener = sensorListener(value -> temperatureValue.setText(String.format(Locale.US, "%.1f C", value)));
+        salinityListener = sensorListener(value -> salinityValue.setText(String.format(Locale.US, "%.0f ppt", value)));
+        waterLevelListener = sensorListener(value -> waterLevelValue.setText(String.format(Locale.US, "%.1f ft", value / 30.48f)));
+        turbidityListener = sensorListener(value -> turbidityValue.setText(String.format(Locale.US, "%.0f", value)));
+        temperatureRef.addValueEventListener(temperatureListener);
+        salinityRef.addValueEventListener(salinityListener);
+        waterLevelRef.addValueEventListener(waterLevelListener);
+        turbidityRef.addValueEventListener(turbidityListener);
     }
+
+    private ValueEventListener sensorListener(ValueConsumer consumer) {
+        return new ValueEventListener() {
+            @Override public void onDataChange(@NonNull DataSnapshot snapshot) { consumer.accept(getFloat(snapshot, "", 0f)); }
+            @Override public void onCancelled(@NonNull DatabaseError error) { }
+        };
+    }
+
+    private void removeSensorListeners() {
+        if (temperatureListener != null) temperatureRef.removeEventListener(temperatureListener);
+        if (salinityListener != null) salinityRef.removeEventListener(salinityListener);
+        if (waterLevelListener != null) waterLevelRef.removeEventListener(waterLevelListener);
+        if (turbidityListener != null) turbidityRef.removeEventListener(turbidityListener);
+        temperatureListener = salinityListener = waterLevelListener = turbidityListener = null;
+    }
+
+    private interface ValueConsumer { void accept(float value); }
 
     private void renderSensorSummary(float temperature, float salinity, float waterLevel, float turbidity) {
         temperatureValue.setText(String.format(Locale.US, "%.1f C", temperature));
@@ -110,7 +130,7 @@ public class AdminDashboardActivity extends androidx.appcompat.app.AppCompatActi
     }
 
     private void listenToFeedingSettings() {
-        FirebaseDatabase.getInstance().getReference().child("settings").addValueEventListener(new ValueEventListener() {
+        feedingSettingsListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 String feedTime = getString(snapshot, "feed_time", "08:00");
@@ -128,11 +148,12 @@ public class AdminDashboardActivity extends androidx.appcompat.app.AppCompatActi
                 feedIntervalValue.setText("Feeding Interval: Unavailable");
                 midnightFeedValue.setText("Midnight Auto Feed: Unavailable");
             }
-        });
+        };
+        settingsRef.addValueEventListener(feedingSettingsListener);
     }
 
     private float getFloat(DataSnapshot snapshot, String key, float fallback) {
-        Object value = snapshot.child(key).getValue();
+        Object value = key.isEmpty() ? snapshot.getValue() : snapshot.child(key).getValue();
         if (value instanceof Number) {
             return ((Number) value).floatValue();
         }
@@ -155,7 +176,12 @@ public class AdminDashboardActivity extends androidx.appcompat.app.AppCompatActi
         SessionStore.clear(this);
         FirebaseAuth.getInstance().signOut();
         FirebaseDatabase.getInstance().getReference().child("auth").child("session").setValue("logged_out");
-        startActivity(new Intent(this, RoleSelectionActivity.class));
-        finish();
+        openRoleSelection();
+    }
+
+    private void openRoleSelection() {
+        Intent intent = new Intent(this, RoleSelectionActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
     }
 }

@@ -8,6 +8,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class RoleSelectionActivity extends AppCompatActivity {
+    private boolean openingDestination;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -22,12 +23,26 @@ public class RoleSelectionActivity extends AppCompatActivity {
     }
 
     private void openLogin() {
+        if (openingDestination) {
+            return;
+        }
+        openingDestination = true;
         startActivity(new android.content.Intent(this, LoginActivity.class));
     }
 
     private void openFarmerDashboard() {
+        if (openingDestination) {
+            return;
+        }
+        openingDestination = true;
         SessionStore.setRole(this, "farmer");
         Toast.makeText(this, "Opening farmer dashboard.", Toast.LENGTH_SHORT).show();
         startActivity(new android.content.Intent(this, DashboardActivity.class));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        openingDestination = false;
     }
 }
