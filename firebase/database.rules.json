@@ -2,8 +2,10 @@
   "rules": {
     ".read": "auth != null",
     ".write": "auth != null",
-    "history": {
-      ".indexOn": ["timestamp", "param_type"]
+    "ShrimpHub": {
+      "history": {
+        ".indexOn": ["timestamp", "param_type"]
+      }
     }
   }
 }

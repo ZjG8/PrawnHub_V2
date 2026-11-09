@@ -301,28 +301,50 @@ void stepMotor(int steps, int speedDelay) {
   feedStepsRemaining--;
 }
 
-void writeFeederStatus(bool active) {
-  if (!Firebase.ready()) return;
-  Firebase.RTDB.setBool(&fbdo, "/ShrimpHub/feeder/feeding", active);
+bool feederWriteFailed(const String &operation) {
+  Serial.println("[FEEDER][Firebase] " + operation + " failed: " + fbdo.errorReason());
+  return false;
 }
 
-void writeFeedResult(int stepsCount, const String &type) {
-  if (!Firebase.ready()) return;
+bool writeFeederStatus(bool active) {
+  if (!Firebase.ready()) { Serial.println("[FEEDER][Firebase] Cannot write feeding state: Firebase is not ready."); return false; }
+  if (!Firebase.RTDB.setBool(&fbdo, "/ShrimpHub/feeder/feeding", active)) return feederWriteFailed("feeding state");
+  return true;
+}
+
+bool writeCommandStatus(const String &status) {
+  if (!Firebase.ready()) { Serial.println("[FEEDER][Firebase] Cannot acknowledge command: Firebase is not ready."); return false; }
+  if (!Firebase.RTDB.setString(&fbdo, "/ShrimpHub/feeder/commandStatus", status)) return feederWriteFailed("command status " + status);
+  if (!Firebase.RTDB.setInt(&fbdo, "/ShrimpHub/feeder/lastCommandTime", (int)getUnixTime())) return feederWriteFailed("last command time");
+  Serial.println("[FEEDER] Command status: " + status);
+  return true;
+}
+
+bool clearFeedNow(const String &reason) {
+  if (!Firebase.ready()) { Serial.println("[FEEDER][Firebase] Cannot clear feedNow after " + reason + ": Firebase is not ready."); return false; }
+  if (!Firebase.RTDB.setBool(&fbdo, "/ShrimpHub/feeder/feedNow", false)) return feederWriteFailed("clear feedNow after " + reason);
+  return true;
+}
+
+bool writeFeedResult(int stepsCount, const String &type) {
+  if (!Firebase.ready()) { Serial.println("[FEEDER][Firebase] Motor completed but result cannot be written: Firebase is not ready."); return false; }
 
   unsigned long unixTime = getUnixTime();
   String date = getReadableDate();
   String logKey = "/ShrimpHub/feedLogs/log_" + String(unixTime) + "_" + String(millis());
 
-  feedCount++;
+  int completedFeedCount = feedCount + 1;
   FirebaseJson json;
   json.set("timestamp", (int)unixTime);
   json.set("date", date);
   json.set("feedAmount", stepsCount);
   json.set("type", type);
 
-  Firebase.RTDB.setInt(&fbdo, "/ShrimpHub/feeder/feedCount", feedCount);
-  Firebase.RTDB.setString(&fbdo, "/ShrimpHub/feeder/lastFeedTime", date);
-  Firebase.RTDB.setJSON(&fbdo, logKey, &json);
+  if (!Firebase.RTDB.setInt(&fbdo, "/ShrimpHub/feeder/feedCount", completedFeedCount)) return feederWriteFailed("feed count");
+  feedCount = completedFeedCount;
+  if (!Firebase.RTDB.setString(&fbdo, "/ShrimpHub/feeder/lastFeedTime", date)) return feederWriteFailed("last feed time");
+  if (!Firebase.RTDB.setJSON(&fbdo, logKey, &json)) return feederWriteFailed("feed log");
+  return true;
 }
 
 void startFeeding(int stepsCount, const String &type) {
@@ -336,17 +358,17 @@ void startFeeding(int stepsCount, const String &type) {
   lastMotorStepMillis = 0;
   feeding = true;
   writeFeederStatus(true);
-  Serial.println("FEEDING START");
+  writeCommandStatus("feeding");
+  Serial.println("[FEEDER] Motor start: " + String(activeFeedAmount) + " steps, type=" + activeFeedType);
 }
 
 void finishFeeding() {
   releaseStepper();
-  Serial.println("FEED DONE");
-  writeFeedResult(activeFeedAmount, activeFeedType);
-
-  if (Firebase.ready()) {
-    Firebase.RTDB.setBool(&fbdo, "/ShrimpHub/feeder/feedNow", false);
-    Firebase.RTDB.setBool(&fbdo, "/ShrimpHub/feeder/feeding", false);
+  Serial.println("[FEEDER] Motor completed all steps.");
+  bool resultWritten = writeFeedResult(activeFeedAmount, activeFeedType);
+  bool stoppedWritten = writeFeederStatus(false);
+  writeCommandStatus(resultWritten && stoppedWritten ? "completed" : "failed");
+  if (clearFeedNow("motor completion") && Firebase.ready()) {
     logHistoryRecord("feed", 1.0, "feed dispensed", getTimestamp());
   }
   activeFeedAmount = 0;
@@ -356,23 +378,25 @@ void finishFeeding() {
 
 void cancelFeeding() {
   releaseStepper();
-  Serial.println("FEED STOPPED");
-  if (Firebase.ready()) {
-    Firebase.RTDB.setBool(&fbdo, "/ShrimpHub/feeder/feedNow", false);
-    Firebase.RTDB.setBool(&fbdo, "/ShrimpHub/feeder/feeding", false);
-  }
+  Serial.println("[FEEDER] Motor cancelled by explicit remote request.");
+  writeFeederStatus(false);
+  writeCommandStatus("failed");
+  clearFeedNow("explicit cancellation");
   activeFeedAmount = 0;
   feedStepsRemaining = 0;
   feedRequested = false;
   feeding = false;
 }
 
-void requestFeed(const String &type) {
+bool requestFeed(const String &type) {
   if (feeding || feedRequested) {
-    return;
+    Serial.println("[FEEDER] Request ignored because a feed is already active or queued.");
+    return false;
   }
   feedRequestType = type;
   feedRequested = true;
+  Serial.println("[FEEDER] Request accepted: " + type);
+  return true;
 }
 
 void setFirebaseBool(const String &path, bool value) {
@@ -572,7 +596,7 @@ void initializeFeederDefaults() {
   if (!Firebase.ready()) return;
 
   Firebase.RTDB.setBool(&fbdo, "/ShrimpHub/feeder/feeding", false);
-  Firebase.RTDB.setBool(&fbdo, "/ShrimpHub/feeder/feedNow", false);
+  Serial.println("[FEEDER] Preserving feedNow across restart so pending commands are not discarded.");
   if (!Firebase.RTDB.getInt(&fbdo, "/ShrimpHub/feeder/feedAmount")) {
     Firebase.RTDB.setInt(&fbdo, "/ShrimpHub/feeder/feedAmount", feedAmount);
   } else {
@@ -642,7 +666,14 @@ void readControlFromFirebase() {
 }
 
 void readFeedControlFromFirebase() {
-  if (!Firebase.ready()) return;
+  static bool firebaseWasUnavailable = false;
+  if (!Firebase.ready()) {
+    if (!firebaseWasUnavailable) Serial.println("[FEEDER][Firebase] Not ready; manual feed command cannot be read.");
+    firebaseWasUnavailable = true;
+    return;
+  }
+  if (firebaseWasUnavailable) Serial.println("[FEEDER][Firebase] Ready again; resuming command reads.");
+  firebaseWasUnavailable = false;
   if (Firebase.RTDB.getInt(&fbdo, "/ShrimpHub/feeder/feedAmount")) {
     feedAmount = max(1, fbdo.intData());
   }
@@ -655,8 +686,13 @@ void readFeedControlFromFirebase() {
     cancelFeeding();
     return;
   }
-  if (Firebase.RTDB.getBool(&fbdo, "/ShrimpHub/feeder/feedNow") && fbdo.boolData()) {
-    requestFeed("manual");
+  if (Firebase.RTDB.getBool(&fbdo, "/ShrimpHub/feeder/feedNow")) {
+    if (fbdo.boolData() && !feeding && !feedRequested) {
+      writeCommandStatus("accepted");
+      requestFeed("manual");
+    }
+  } else {
+    Serial.println("[FEEDER][Firebase] feedNow read failed: " + fbdo.errorReason());
   }
   if (Firebase.RTDB.getBool(&fbdo, "/ShrimpHub/control/feed") && fbdo.boolData()) {
     requestFeed("manual");

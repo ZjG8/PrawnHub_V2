@@ -28,6 +28,8 @@
     "feeder": {
       "feedNow": false,
       "feeding": false,
+      "commandStatus": "completed",
+      "lastCommandTime": 0,
       "feedCount": 0,
       "lastFeedTime": "--",
       "feedAmount": 512,
