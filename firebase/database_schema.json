@@ -23,7 +23,22 @@
     "control": {
       "pump1": false,
       "pump2": false,
-      "pump3": false
+      "pump3": false,
+      "pump4": false,
+      "filter": false,
+      "aerator": false,
+      "requests": {
+        "pump1": false,
+        "pump2": false,
+        "filter": false,
+        "aerator": false
+      },
+      "status": {
+        "pump1": false,
+        "pump2": false,
+        "filter": false,
+        "aerator": false
+      }
     },
     "feeder": {
       "feedNow": false,
@@ -72,10 +87,62 @@
         "target_harvest_days": 75
       }
     },
+    "cultures": {
+      "<push_id>": {
+        "culture_id": "<push_id>",
+        "start_date": "YYYY-MM-DD",
+        "status": "active",
+        "created_at": 0,
+        "initial_measurement": {
+          "doc": 0,
+          "measurement_date": "YYYY-MM-DD",
+          "min_weight_g": 0.8,
+          "max_weight_g": 1.2,
+          "min_unit": "mg",
+          "max_unit": "g",
+          "sample_count": 8,
+          "notes": "Initial sampled range"
+        },
+        "measurements": {
+          "<push_id>": {
+            "culture_id": "<push_id>",
+            "doc": 1,
+            "measurement_date": "YYYY-MM-DD",
+            "min_weight_g": 1.0,
+            "max_weight_g": 1.3,
+            "min_unit": "g",
+            "max_unit": "g",
+            "created_at": 0
+          }
+        }
+      }
+    },
     "days_of_culture": 0,
     "target_harvest_days": 75,
     "days_in_optimal_temp": 0,
     "performance_score": 0.0,
+    "latest_measurement": {
+      "minimum_grams": 12,
+      "maximum_grams": 15,
+      "measurement_date": "2026-12-03",
+      "culture_day": 63,
+      "timestamp": 1796227200000,
+      "semantics": "individual_prawn_weight_range",
+      "status": "harvest_ready",
+      "classification": "partial_harvest"
+    },
+    "harvest_records": {
+      "<push_id>": {
+        "type": "partial",
+        "label": "Partial Harvest",
+        "minimum_grams": 12,
+        "maximum_grams": 15,
+        "measurement_date": "2026-12-03",
+        "culture_day": 63,
+        "timestamp": 0,
+        "culture_start_date": "2026-10-01"
+      }
+    },
     "completed_cultures": {
       "culture_id": {
         "start_date": "",

@@ -1,0 +1,58 @@
+21:19:51.379 [NamespaceSystem-akka.actor.default-dispatcher-4] INFO akka.event.slf4j.Slf4jLogger - Slf4jLogger started
+21:19:51.532 [main] INFO com.firebase.server.forge.App$ - Listening at 127.0.0.1:9000
+21:19:51.957 [NamespaceSystem-akka.actor.default-dispatcher-4] INFO com.firebase.core.namespace.NamespaceActor - prawnhub-stage2-rules-default-rtdb successfully activated FBKV (SurveyIdle(0)) wait: 121ms, init: 0ms
+21:19:52.159 [NamespaceSystem-blocking-namespace-operation-dispatcher-6] INFO com.firebase.core.namespace.StateManager - Namespace prawnhub-stage2-rules-default-rtdb status Active to Active
+21:19:53.858 [FirebaseWorkerPool-1-3] WARN com.firebase.core.persistence.backend.dummy.EmulatorMetadataPersistence - Multiple projectIds are not recommended in single project mode. Requested 
+namespace prawnhub-stage2-rules, but the emulator is configured for prawnhub-stage2-rules-default-rtdb. To 
+opt-out of single project mode add/set the singleProjectMode: false property in 
+the firebase.json emulators config. 
+21:19:53.862 [NamespaceSystem-akka.actor.default-dispatcher-5] INFO com.firebase.core.namespace.NamespaceActor - prawnhub-stage2-rules successfully activated FBKV (SurveyIdle(0)) wait: 2ms, init: 0ms
+21:19:53.926 [NamespaceSystem-blocking-namespace-operation-dispatcher-6] INFO com.firebase.core.namespace.StateManager - Namespace prawnhub-stage2-rules status Active to Active
+21:19:54.871 [FirebaseWorkerPool-1-4] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:55.010 [FirebaseWorkerPool-1-1] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:55.059 [FirebaseWorkerPool-1-2] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:55.120 [FirebaseWorkerPool-1-3] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:55.229 [FirebaseWorkerPool-1-1] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:55.293 [FirebaseWorkerPool-1-2] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:55.352 [FirebaseWorkerPool-1-3] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:55.398 [FirebaseWorkerPool-1-4] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:55.508 [FirebaseWorkerPool-1-2] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:55.570 [FirebaseWorkerPool-1-3] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:55.632 [FirebaseWorkerPool-1-4] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:55.693 [FirebaseWorkerPool-1-1] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:55.740 [FirebaseWorkerPool-1-2] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:55.773 [FirebaseWorkerPool-1-3] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:55.818 [FirebaseWorkerPool-1-4] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:55.885 [FirebaseWorkerPool-1-1] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:55.932 [FirebaseWorkerPool-1-2] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:55.992 [FirebaseWorkerPool-1-3] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:56.051 [FirebaseWorkerPool-1-4] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:56.127 [FirebaseWorkerPool-1-1] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:56.188 [FirebaseWorkerPool-1-2] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:56.235 [FirebaseWorkerPool-1-3] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:56.298 [FirebaseWorkerPool-1-4] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:56.364 [FirebaseWorkerPool-1-1] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:56.487 [FirebaseWorkerPool-1-4] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:56.535 [FirebaseWorkerPool-1-1] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:56.598 [FirebaseWorkerPool-1-2] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:56.660 [FirebaseWorkerPool-1-3] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:56.769 [FirebaseWorkerPool-1-1] WARN com.firebase.server.forge.App$ - Received service account token eyJh...2V9., assuming ownership.
+21:19:56.817 [FirebaseWorkerPool-1-2] WARN com.firebase.server.forge.App$ - Received service account token eyJh...lfQ., assuming ownership.
+21:19:56.863 [FirebaseWorkerPool-1-3] WARN com.firebase.server.forge.App$ - Received service account token eyJh...2V9., assuming ownership.
+21:19:56.910 [FirebaseWorkerPool-1-4] WARN com.firebase.server.forge.App$ - Received service account token eyJh...lfQ., assuming ownership.
+21:19:57.034 [FirebaseWorkerPool-1-2] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:57.081 [FirebaseWorkerPool-1-3] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:57.112 [FirebaseWorkerPool-1-4] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:57.158 [FirebaseWorkerPool-1-1] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:57.251 [FirebaseWorkerPool-1-3] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:57.314 [FirebaseWorkerPool-1-4] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:57.377 [FirebaseWorkerPool-1-1] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:57.423 [FirebaseWorkerPool-1-2] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:57.470 [FirebaseWorkerPool-1-3] WARN com.firebase.server.forge.App$ - Received service account token eyJh...2V9., assuming ownership.
+21:19:57.547 [FirebaseWorkerPool-1-1] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:57.578 [FirebaseWorkerPool-1-2] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:57.624 [FirebaseWorkerPool-1-3] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:57.655 [FirebaseWorkerPool-1-4] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:57.748 [FirebaseWorkerPool-1-2] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:57.794 [FirebaseWorkerPool-1-3] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
+21:19:57.842 [FirebaseWorkerPool-1-4] WARN com.firebase.server.forge.App$ - Received service account token eyJh...ZX0., assuming ownership.
