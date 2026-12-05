@@ -1,0 +1,20 @@
+﻿Model loading: SUCCESS (manifest and artifact hashes validated)
+Model: prawnhub-growth-sample-range-rf v1
+Algorithm: two 300-tree Random Forest regressors; log target and exp inverse.
+Input: DOC days. Outputs: predicted low/high endpoints of a representative sample range.
+Limitations: 6 observations from 1 culture; experimental and not validated for farm,
+feeding, or harvest decisions. Not individual weights, population bounds, or a DOC63 model.
+Enter DOC 0-45, 'r <DOC>' to repeat inference, or 'q' to exit.
+DOC> DOC 0 -> predicted sample range 0.002576044-0.004035119 g
+DOC> DOC 7 -> predicted sample range 0.007267166-0.011601976 g
+DOC> DOC 14 -> predicted sample range 0.056677511-0.133164343 g
+DOC> DOC 21 -> predicted sample range 0.340190984-0.562337875 g
+DOC> DOC 30 -> predicted sample range 0.757342426-0.972018399 g
+DOC> DOC 37 -> predicted sample range 0.842267842-1.070371854 g
+DOC> DOC 45 -> predicted sample range 1.009495332-1.282888099 g
+DOC> Rejected: DOC must be within the supported model range 0-45.
+DOC> Rejected: DOC must be within the supported model range 0-45.
+DOC> DOC 30 -> predicted sample range 0.757342426-0.972018399 g
+Repeat inference: IDENTICAL
+DOC> Rejected: enter a whole-number DOC from 0 through 45.
+DOC> Demo ended.
