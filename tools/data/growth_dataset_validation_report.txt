@@ -1,0 +1,44 @@
+PRAWNHUB GROWTH DATASET VALIDATION REPORT
+=======================================================
+Original rows: 7
+Valid rows: 7
+Rejected rows: 0
+
+SENSOR SOURCE CLASSIFICATION
+-------------------------------------------------------
+review_required: 3
+user_confirmed_physical: 4
+
+GROWTH OBSERVATIONS
+-------------------------------------------------------
+Date: 2026-10-01 | Day: 0 | Weight range: 0.7–1 mg | Midpoint estimate: 0.85 mg
+Date: 2026-10-08 | Day: 7 | Weight range: 10–15 mg | Midpoint estimate: 12.5 mg
+Date: 2026-10-15 | Day: 14 | Weight range: 80–250 mg | Midpoint estimate: 165.0 mg
+Date: 2026-10-22 | Day: 21 | Weight range: 0.6–0.8 g | Midpoint estimate: 700.0 mg
+Date: 2026-10-31 | Day: 30 | Weight range: 0.8–1 g | Midpoint estimate: 900.0 mg
+Date: 2026-11-07 | Day: 37 | Weight range: 1.2–1.5 g | Midpoint estimate: 1350.0 mg
+Date: 2026-11-15 | Day: 45 | Weight range: 2.5–3.0 g | Midpoint estimate: 2750.0 mg
+
+WARNINGS
+-------------------------------------------------------
+No warnings.
+
+REJECTED ROWS
+-------------------------------------------------------
+No rejected rows.
+
+MACHINE LEARNING READINESS
+-------------------------------------------------------
+Total growth observations: 7
+User-confirmed physical sensor observations: 4
+Independently verified physical sensor observations: 0
+Provisional physical sensor observations: 0
+Simulated observations: 0
+Sensor observations eligible for exploratory analysis: 4
+Growth model training: NOT READY
+Reason: The available growth dataset is still too small for reliable model training and evaluation.
+Sensor source classifications must be verified before using them as confirmed physical measurements.
+Daily sensor averages are not necessarily readings taken at the exact time of prawn weighing.
+Do not interpret estimated weight midpoints as exact measured averages.
+
+This script validates and prepares data only. It does not train a machine learning model.

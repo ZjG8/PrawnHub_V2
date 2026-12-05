@@ -1,0 +1,33 @@
+PRAWNHUB DOC-ONLY GROWTH BASELINE REPORT
+=======================================================
+Observations used: 6
+Culture day range: DOC 0 to DOC 45
+Target: estimated_midpoint_g_not_exact (grams)
+Input: culture_day (DOC) only
+
+MODEL
+-------------------------------------------------------
+Algorithm: Linear Regression
+Formula: estimated_weight_g = -0.12168555 + (0.03297832 * DOC)
+Negative predictions are clipped to 0 g when displayed.
+
+LEAVE-ONE-OUT CROSS-VALIDATION (exploratory only)
+-------------------------------------------------------
+MAE: 0.097670 g
+RMSE: 0.123900 g
+
+LIMITATIONS
+-------------------------------------------------------
+- Only six growth observations are available.
+- Target values are midpoints of reported weight ranges, not exact means.
+- Leave-one-out results are unstable with this very small dataset.
+- The model uses DOC only; it does not learn sensor or feeding effects.
+- Do not describe these metrics as proof of reliable predictive accuracy.
+- Do not use this prototype for farm operation or harvest decisions.
+- Predictions are intended only within the observed DOC range (0 to 45).
+
+OUTPUT FILES
+-------------------------------------------------------
+C:\Users\sijey\AndroidStudioProjects\PrawnHub_V2\tools\data\growth_baseline_model.joblib
+C:\Users\sijey\AndroidStudioProjects\PrawnHub_V2\tools\data\growth_baseline_predictions.csv
+C:\Users\sijey\AndroidStudioProjects\PrawnHub_V2\tools\data\growth_baseline_report.txt

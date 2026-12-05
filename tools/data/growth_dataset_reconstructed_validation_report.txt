@@ -1,0 +1,70 @@
+PRAWNHUB RECONSTRUCTED GROWTH DATASET VALIDATION REPORT
+=================================================================
+
+Input file: prawnhub_growth_dataset_reconstructed_v1.csv
+Output file: prawnhub_growth_dataset_prepared_reconstructed_v1.csv
+Original rows loaded: 6
+Valid observations: 6
+Rejected observations: 0
+
+SENSOR SOURCE CLASSIFICATIONS
+-----------------------------------------------------------------
+user_confirmed_physical_existing_records: 4
+user_confirmed_reconstructed_physical: 2
+
+ELIGIBILITY
+-----------------------------------------------------------------
+Existing sensor records eligible for standard exploratory analysis: 4
+Reconstructed rows eligible for separate sensitivity analysis: 2
+Rows with unknown original sensor record counts: 2
+Growth model training: NOT READY
+
+RECONSTRUCTED DATE DETAILS
+-----------------------------------------------------------------
+Date: 2026-10-08
+Culture day: 7
+Temperature: 28.12186
+TDS: 18.07
+Turbidity: 0.6
+Water level: 3.34768
+Original sensor record count: UNKNOWN
+Raw records available: NO
+Standard exploratory eligibility: NO
+Separate sensitivity-analysis eligibility: YES
+
+Date: 2026-10-15
+Culture day: 14
+Temperature: 28.12186
+TDS: 18.07
+Turbidity: 0.6
+Water level: 3.34768
+Original sensor record count: UNKNOWN
+Raw records available: NO
+Standard exploratory eligibility: NO
+Separate sensitivity-analysis eligibility: YES
+
+LIMITATIONS
+-----------------------------------------------------------------
+- October 8 and October 15 values are user-confirmed reconstructions.
+- Their original raw sensor records were deleted and are unavailable.
+- Their original sensor record counts are unknown.
+- Reconstructed values use October 1 reference values.
+- Reconstructed values are not recovered raw records.
+- Reconstructed values are excluded from standard sensor analysis.
+- Sensitivity analysis must keep reconstructed rows identifiable.
+- User-confirmed source classifications are not independent verification.
+- October 1 Firebase metadata has a simulated_reconstruction label; the user confirms the underlying readings were physical.
+- Daily sensor values do not necessarily represent conditions at the exact time of prawn weighing.
+- Growth targets are range midpoints, not exact measured averages.
+- Six growth observations are insufficient to establish reliable sensor-based predictive performance.
+- No model is trained by this script.
+
+WARNINGS
+-----------------------------------------------------------------
+None
+
+REJECTED ROWS
+-----------------------------------------------------------------
+None
+
+This dataset is prepared for controlled exploratory analysis only.

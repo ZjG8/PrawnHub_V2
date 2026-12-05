@@ -1,0 +1,77 @@
+{
+  "protocol": "chronological holdout; all four treatment groups at a DOC stay in the same split",
+  "train_docs": [
+    0,
+    30,
+    45,
+    60
+  ],
+  "test_docs": [
+    75,
+    90
+  ],
+  "train_observations": 16,
+  "test_observations": 8,
+  "mae_g": 8.138883333333329,
+  "rmse_g": 8.595452757029918,
+  "r2": -5.318464730893118,
+  "predictions": [
+    {
+      "doc": 75,
+      "stocking_density_pcs_m2": 20,
+      "probiotic_treatment": "No",
+      "actual_mean_weight_g": 17.74,
+      "predicted_mean_weight_g": 12.32873333333338
+    },
+    {
+      "doc": 75,
+      "stocking_density_pcs_m2": 20,
+      "probiotic_treatment": "Yes",
+      "actual_mean_weight_g": 20.72,
+      "predicted_mean_weight_g": 13.58426666666669
+    },
+    {
+      "doc": 75,
+      "stocking_density_pcs_m2": 40,
+      "probiotic_treatment": "No",
+      "actual_mean_weight_g": 14.42,
+      "predicted_mean_weight_g": 10.389966666666636
+    },
+    {
+      "doc": 75,
+      "stocking_density_pcs_m2": 40,
+      "probiotic_treatment": "Yes",
+      "actual_mean_weight_g": 17.42,
+      "predicted_mean_weight_g": 11.401499999999977
+    },
+    {
+      "doc": 90,
+      "stocking_density_pcs_m2": 20,
+      "probiotic_treatment": "No",
+      "actual_mean_weight_g": 23.45,
+      "predicted_mean_weight_g": 12.32873333333338
+    },
+    {
+      "doc": 90,
+      "stocking_density_pcs_m2": 20,
+      "probiotic_treatment": "Yes",
+      "actual_mean_weight_g": 25.98,
+      "predicted_mean_weight_g": 13.58426666666669
+    },
+    {
+      "doc": 90,
+      "stocking_density_pcs_m2": 40,
+      "probiotic_treatment": "No",
+      "actual_mean_weight_g": 19.35,
+      "predicted_mean_weight_g": 10.389966666666636
+    },
+    {
+      "doc": 90,
+      "stocking_density_pcs_m2": 40,
+      "probiotic_treatment": "Yes",
+      "actual_mean_weight_g": 21.44,
+      "predicted_mean_weight_g": 11.401499999999977
+    }
+  ],
+  "interpretation": "Descriptive holdout metrics only: eight group means from two DOC dates and four ponds in one study."
+}

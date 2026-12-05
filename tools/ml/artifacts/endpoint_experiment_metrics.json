@@ -1,0 +1,148 @@
+{
+  "status": "experimental_not_validated",
+  "candidate_selection": "none; metrics are descriptive only",
+  "reproducibility": {
+    "input_sha256": "48bb36886fd27d98b2adf549a8d2b47165f1c23c63bcdf6a11f1e4a6916d76b3",
+    "python_version": "3.12.10",
+    "scikit_learn_version": "1.6.1",
+    "model_configuration": {
+      "median_baseline": {
+        "constant": null,
+        "quantile": null,
+        "strategy": "median"
+      },
+      "linear_log": {
+        "check_inverse": true,
+        "func": "log",
+        "inverse_func": "exp",
+        "regressor": "LinearRegression()",
+        "regressor__copy_X": true,
+        "regressor__fit_intercept": true,
+        "regressor__n_jobs": null,
+        "regressor__positive": false,
+        "transformer": null
+      },
+      "random_forest_log": {
+        "check_inverse": true,
+        "func": "log",
+        "inverse_func": "exp",
+        "regressor": "RandomForestRegressor(n_estimators=300, n_jobs=1, random_state=20261117)",
+        "regressor__bootstrap": true,
+        "regressor__ccp_alpha": 0.0,
+        "regressor__criterion": "squared_error",
+        "regressor__max_depth": null,
+        "regressor__max_features": 1.0,
+        "regressor__max_leaf_nodes": null,
+        "regressor__max_samples": null,
+        "regressor__min_impurity_decrease": 0.0,
+        "regressor__min_samples_leaf": 1,
+        "regressor__min_samples_split": 2,
+        "regressor__min_weight_fraction_leaf": 0.0,
+        "regressor__monotonic_cst": null,
+        "regressor__n_estimators": 300,
+        "regressor__n_jobs": 1,
+        "regressor__oob_score": false,
+        "regressor__random_state": 20261117,
+        "regressor__verbose": 0,
+        "regressor__warm_start": false,
+        "transformer": null
+      }
+    },
+    "evaluation": {
+      "loo": "LeaveOneOut on six events; descriptive only",
+      "chronological": "expanding window; first 3 events train and 3 events held out; descriptive only"
+    }
+  },
+  "models": {
+    "median_baseline": {
+      "loo_metrics": {
+        "min_mae_g": 0.6782166666666667,
+        "max_mae_g": 0.7806666666666667,
+        "combined_mae_g": 0.7294416666666667,
+        "min_rmse_g": 0.7095609546285176,
+        "max_rmse_g": 0.8149259680077284,
+        "combined_rmse_g": 0.7640618697679746,
+        "min_mean_signed_error_g": -0.10845000000000003,
+        "max_mean_signed_error_g": -0.06933333333333329,
+        "min_r2": -1.4364606109624458,
+        "max_r2": -1.1734323636363633,
+        "combined_r2": -1.2331551715464344,
+        "endpoint_ordering_violations": 0
+      },
+      "chronological_metrics": {
+        "min_mae_g": 0.8216666666666667,
+        "max_mae_g": 0.9674999999999999,
+        "combined_mae_g": 0.8945833333333333,
+        "min_rmse_g": 0.8509847237171769,
+        "max_rmse_g": 0.9884805258577429,
+        "combined_rmse_g": 0.9222984197102367,
+        "min_mean_signed_error_g": -0.8216666666666667,
+        "max_mean_signed_error_g": -0.9674999999999999,
+        "min_r2": -10.638526785714285,
+        "max_r2": -10.274158653846154,
+        "combined_r2": -8.660201104100947,
+        "endpoint_ordering_violations": 0
+      }
+    },
+    "linear_log": {
+      "loo_metrics": {
+        "min_mae_g": 13.221193816767709,
+        "max_mae_g": 17.927705553626943,
+        "combined_mae_g": 15.574449685197324,
+        "min_rmse_g": 31.970245940502316,
+        "max_rmse_g": 43.356825008172585,
+        "combined_rmse_g": 38.09140913831821,
+        "min_mean_signed_error_g": 12.886207079941407,
+        "max_mean_signed_error_g": 17.483192688075196,
+        "min_r2": -4945.202931640457,
+        "max_r2": -6151.1194447649805,
+        "combined_r2": -5549.293196845101,
+        "endpoint_ordering_violations": 0
+      },
+      "chronological_metrics": {
+        "min_mae_g": 29.997880800656148,
+        "max_mae_g": 44.1980039053453,
+        "combined_mae_g": 37.097942353000725,
+        "min_rmse_g": 45.68339093938384,
+        "max_rmse_g": 62.79889536912636,
+        "combined_rmse_g": 54.91208185501192,
+        "min_mean_signed_error_g": 29.997880800656148,
+        "max_mean_signed_error_g": 44.1980039053453,
+        "min_r2": -33539.624766937864,
+        "max_r2": -45503.24530287478,
+        "combined_r2": -34242.571738629355,
+        "endpoint_ordering_violations": 0
+      }
+    },
+    "random_forest_log": {
+      "loo_metrics": {
+        "min_mae_g": 0.2360485410440644,
+        "max_mae_g": 0.2803623089235812,
+        "combined_mae_g": 0.2582054249838228,
+        "min_rmse_g": 0.334273697371524,
+        "max_rmse_g": 0.3755516355437212,
+        "combined_rmse_g": 0.35551226119080137,
+        "min_mean_signed_error_g": -0.22726359779442648,
+        "max_mean_signed_error_g": -0.2651418688308198,
+        "min_r2": 0.4592651179076769,
+        "max_r2": 0.5384177168596089,
+        "combined_r2": 0.5165283480041061,
+        "endpoint_ordering_violations": 0
+      },
+      "chronological_metrics": {
+        "min_mae_g": 0.5693115476512948,
+        "max_mae_g": 0.6542283449290243,
+        "combined_mae_g": 0.6117699462901595,
+        "min_rmse_g": 0.5705222841328534,
+        "max_rmse_g": 0.6579914355856443,
+        "combined_rmse_g": 0.6158118243409367,
+        "min_mean_signed_error_g": -0.5693115476512948,
+        "max_mean_signed_error_g": -0.6542283449290243,
+        "min_r2": -4.231180518266991,
+        "max_r2": -3.995608415046812,
+        "combined_r2": -3.3066471002940245,
+        "endpoint_ordering_violations": 0
+      }
+    }
+  }
+}

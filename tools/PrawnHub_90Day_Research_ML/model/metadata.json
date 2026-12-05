@@ -1,0 +1,28 @@
+{
+  "model_type": "RandomForestRegressor",
+  "model_file": "growth_rf.joblib",
+  "training_rows": 24,
+  "features": [
+    "doc",
+    "stocking_density_pcs_m2",
+    "probiotic_treatment"
+  ],
+  "target": "mean_weight_g",
+  "training_doc_range": [
+    0,
+    90
+  ],
+  "training_docs": [
+    0,
+    30,
+    45,
+    60,
+    75,
+    90
+  ],
+  "source": "Kumari, Naik, and Reddy (2018), Table 1, p. 7682",
+  "source_is_prawnhub_farm_data": false,
+  "random_state": 2026,
+  "n_estimators": 300,
+  "validation_status": "research demonstration; single study and four ponds; not farm validated"
+}

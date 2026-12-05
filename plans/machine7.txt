@@ -1,0 +1,80 @@
+You are working on my existing PrawnHub V2 Android application.
+
+Project directory:
+`C:\Users\sijey\AndroidStudioProjects\PrawnHub_V2`
+
+TASK: Integrate the experimental prawn growth weight prediction model into the existing Android app.
+
+Before making changes:
+- Inspect the existing project structure and relevant Java/XML files.
+- Understand the current Growth screen implementation.
+- Reuse existing classes and architecture.
+- Avoid creating duplicate classes or unnecessary files.
+
+MODEL DETAILS:
+
+Use the trained Python baseline's linear regression equation:
+
+`Estimated Weight (g) = -0.12168555 + (0.03297832 × DOC)`
+
+Where:
+- DOC means Days of Culture.
+- Negative predictions must be clipped to 0 g.
+- Predictions are supported only from DOC 0 to DOC 45.
+- Predictions outside this range must display as unavailable.
+
+ANDROID IMPLEMENTATION:
+
+1. Integrate the calculation into the existing GrowthPredictionService architecture.
+2. Connect the prediction service to GrowthActivity.
+3. Add a clearly visible Estimated Prawn Weight section to the Growth screen.
+4. Display the estimated weight in grams, preferably to three decimal places.
+5. Display the current DOC alongside the estimate.
+6. Keep estimated weight separate from Growth Progress, Growth Stage, and Harvest Prediction.
+7. Automatically update the estimate when the culture start date or current DOC changes.
+8. Show appropriate unavailable messages when the culture is not active, the start date is missing, or DOC is outside the supported range.
+9. Maintain the existing app design, colors, spacing, and navigation.
+
+IMPORTANT DATA AND MODEL RULES:
+
+- Use DOC as the only model input.
+- Do not use TDS, turbidity, temperature, or water level as growth-model features.
+- Do not modify Firebase sensor records.
+- Do not modify the existing Firebase database structure.
+- Do not modify the ESP32 firmware.
+- Do not change existing harvest controls or water-condition monitoring.
+- Do not present the estimate as an actual measured prawn weight.
+- Clearly label it as an experimental DOC-only growth estimate.
+- Do not describe it as a validated or production-ready ML model.
+- Do not use it to automatically determine harvest readiness.
+
+VALIDATION:
+
+Compare the Android calculation against these six training observations:
+
+| DOC | Reference midpoint |
+|---:|---:|
+| 0 | 0.00085 g |
+| 7 | 0.0125 g |
+| 14 | 0.165 g |
+| 21 | 0.700 g |
+| 30 | 0.900 g |
+| 45 | 1.350 g |
+
+These are reported-range midpoints, not exact measured averages. Do not modify them to force a better model fit.
+
+FINAL CHECKS:
+
+1. Run `gradlew.bat assembleDebug testDebugUnitTest`.
+2. Fix compilation errors caused by your changes.
+3. Verify that existing screens and functionality remain intact.
+4. Review the final code for incorrect references, duplicate implementations, and unused imports.
+
+When finished, provide:
+- A list of modified and created files.
+- A summary of the implementation.
+- The six Android prediction outputs.
+- Build and unit test results.
+- Any remaining limitations.
+
+Work directly in the existing project. Do not just provide suggested code or instructions—implement the changes and verify them.

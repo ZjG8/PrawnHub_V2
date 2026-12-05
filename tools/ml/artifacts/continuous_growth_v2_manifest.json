@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "model_id": "prawnhub-continuous-sample-range-growth",
+  "model_version": "2.0.0-research",
+  "status": "research_pipeline_no_approved_predictor",
+  "dataset_filename": "prawnhub_ml_training_dataset.csv",
+  "dataset_sha256": "48bb36886fd27d98b2adf549a8d2b47165f1c23c63bcdf6a11f1e4a6916d76b3",
+  "observation_count": 6,
+  "culture_count": 1,
+  "observed_doc_range": [
+    0,
+    45
+  ],
+  "candidate_models": [
+    "logistic",
+    "gompertz"
+  ],
+  "prediction_ready": false,
+  "readiness_blockers": [
+    "Need at least 5 independent cultures; found 1.",
+    "Need at least 15 genuine sample-range events; found 6."
+  ],
+  "diagnostics_asset_filename": "continuous_growth_v2_diagnostics.properties",
+  "diagnostics_asset_sha256": "b94bd19121eac0c9efeed2a4b839f468bed2093c332686ece0af65e2b51f2705",
+  "candidate_diagnostics": {
+    "logistic": {
+      "parameters_min": [
+        1.2000000000000002,
+        0.17237300284669033,
+        23.821225506893157
+      ],
+      "parameters_max": [
+        1.5000000000000506,
+        0.15577786010494812,
+        22.881612107296995
+      ],
+      "training_rmse_min_g": 0.08601000062396259,
+      "training_rmse_max_g": 0.09859851878022675,
+      "leave_one_culture_out_rmse_min_g": null,
+      "leave_one_culture_out_rmse_max_g": null,
+      "covariance_stable": true
+    },
+    "gompertz": {
+      "parameters_min": [
+        1.2407315374013392,
+        0.11368314553432177,
+        20.343971462611485
+      ],
+      "parameters_max": [
+        1.5907376427364994,
+        0.09636604344992006,
+        19.37375568478306
+      ],
+      "training_rmse_min_g": 0.06722086312064311,
+      "training_rmse_max_g": 0.07429346923565879,
+      "leave_one_culture_out_rmse_min_g": null,
+      "leave_one_culture_out_rmse_max_g": null,
+      "covariance_stable": true
+    }
+  },
+  "artifact_sha256": null,
+  "prediction_policy": "Accept non-negative integer DOC; produce no prediction outside observed DOC or unless culture-disjoint readiness and stability checks pass."
+}

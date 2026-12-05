@@ -1,0 +1,54 @@
+PRAWNHUB GROWTH DATA ANALYSIS REPORT
+============================================================
+Total growth observations: 6
+Dates with available sensor averages: 3
+Dates without sensor averages: 3
+
+GROWTH OBSERVATIONS
+------------------------------------------------------------
+Day 0 | 2026-10-01 | Range: 0.7-1 mg | Midpoint estimate: 0.85 mg
+Day 7 | 2026-10-08 | Range: 10-15 mg | Midpoint estimate: 12.5 mg
+Day 14 | 2026-10-15 | Range: 80-250 mg | Midpoint estimate: 165 mg
+Day 21 | 2026-10-22 | Range: 600-800 mg | Midpoint estimate: 700 mg
+Day 30 | 2026-10-31 | Range: 800-1000 mg | Midpoint estimate: 900 mg
+Day 45 | 2026-11-15 | Range: 1200-1500 mg | Midpoint estimate: 1350 mg
+
+SENSOR DATA SOURCE CLASSIFICATION
+------------------------------------------------------------
+provisional_physical_user_reported: 3
+review_required: 2
+simulated_reconstruction: 1
+
+DATES WITHOUT SENSOR AVERAGES
+------------------------------------------------------------
+2026-10-01
+2026-10-08
+2026-10-15
+
+AVAILABLE SENSOR OBSERVATIONS
+------------------------------------------------------------
+Day 21 | 2026-10-22 | Temperature: 28.335661 | TDS: 18.398453 | Turbidity: 2.49645 | Water level: 3.167051 | Source: provisional_physical_user_reported
+Day 30 | 2026-10-31 | Temperature: 26.949728 | TDS: 18.399557 | Turbidity: 2.49381 | Water level: 4.746354 | Source: provisional_physical_user_reported
+Day 45 | 2026-11-15 | Temperature: 28.6 | TDS: 18.4 | Turbidity: 2.5 | Water level: None | Source: provisional_physical_user_reported
+
+DATA VALIDATION
+------------------------------------------------------------
+No validation errors.
+
+ANALYSIS LIMITATIONS
+------------------------------------------------------------
+1. The dataset contains 6 growth observations.
+2. Estimated midpoints are not exact measured averages.
+3. October 1 sensor records are simulated/reconstructed.
+4. The following sensor dates are classified as provisional physical readings based on user-reported source:
+   - 2026-10-22
+   - 2026-10-31
+   - 2026-11-15
+5. Daily sensor averages may not match the exact time of prawn weighing.
+6. Sensor and growth relationships cannot be reliably established with the current sample size.
+
+MACHINE LEARNING STATUS
+------------------------------------------------------------
+Growth model training: NOT READY
+This script performs exploratory data analysis only.
+No predictions or model accuracy claims are generated.

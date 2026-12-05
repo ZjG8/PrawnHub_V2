@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prawnhub.local/schemas/harvest-outcome-v1.json",
+  "title": "PrawnHub Verified Actual Harvest Outcome v1",
+  "description": "Separate CSV row contract for a real partial/final harvest. Runtime validation checks registry membership, DOC, physical values, and audit provenance. An outcome is not automatically a training label.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["harvest_event_id", "culture_id", "culture_start_date_ph", "harvest_date_ph", "culture_day", "harvest_type", "sample_size_prawns", "reported_min_weight", "reported_max_weight", "reported_weight_unit", "weight_target_semantics", "weight_target_provenance", "source_reference", "supplied_by", "verified_by", "verification_status", "recorded_at_ph", "record_status"],
+  "properties": {
+    "harvest_event_id": {"type": "string", "minLength": 3, "maxLength": 128},
+    "culture_id": {"type": "string", "minLength": 3, "maxLength": 128},
+    "culture_start_date_ph": {"type": "string", "format": "date"},
+    "harvest_date_ph": {"type": "string", "format": "date"},
+    "culture_day": {"type": "string", "pattern": "^(0|[1-9][0-9]*)$"},
+    "harvest_type": {"enum": ["partial", "final"]},
+    "harvest_fraction": {"type": "string", "pattern": "^(?:|(?:0?\\.[0-9]+|1(?:\\.0+)?))$"},
+    "harvested_count": {"type": "string", "pattern": "^(?:|[1-9][0-9]*)$"},
+    "harvested_biomass_kg": {"type": "string", "pattern": "^(?:|[0-9]+(?:\\.[0-9]+)?)$"},
+    "sample_size_prawns": {"type": "string", "pattern": "^[1-9][0-9]*$"},
+    "reported_min_weight": {"type": "string", "pattern": "^[0-9]+(?:\\.[0-9]+)?$"},
+    "reported_max_weight": {"type": "string", "pattern": "^[0-9]+(?:\\.[0-9]+)?$"},
+    "reported_mean_weight": {"type": "string", "pattern": "^(?:|[0-9]+(?:\\.[0-9]+)?)$"},
+    "reported_weight_unit": {"enum": ["g", "mg"]},
+    "individual_weights_reported_json": {"type": "string"},
+    "weight_target_semantics": {"enum": ["sample_range_endpoints", "documented_measured_mean_and_sample_range", "actual_individual_weight_distribution"]},
+    "weight_target_provenance": {"type": "string", "pattern": "^farm_.*"},
+    "source_reference": {"type": "string", "minLength": 1},
+    "supplied_by": {"type": "string", "minLength": 1},
+    "verified_by": {"type": "string", "minLength": 1},
+    "verification_status": {"const": "verified_farm_measurement"},
+    "recorded_at_ph": {"type": "string", "format": "date-time"},
+    "record_status": {"const": "verified_farm_measurement"}
+  },
+  "allOf": [
+    {"anyOf": [
+      {"required": ["harvest_fraction"]},
+      {"required": ["harvested_count"]},
+      {"required": ["harvested_biomass_kg"]}
+    ]}
+  ]
+}

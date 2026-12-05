@@ -1,0 +1,37 @@
+PRAWNHUB GROWTH BASELINE EVALUATION REPORT
+============================================================
+Observations evaluated: 6
+Culture day range: DOC 0 to DOC 45
+Model input: culture_day (DOC) only
+Evaluation estimates: leave-one-out cross-validation
+
+METRICS
+------------------------------------------------------------
+MAE: 0.097670 g
+RMSE: 0.123900 g
+Mean signed error: 0.031261 g
+
+OBSERVATION DETAILS
+------------------------------------------------------------
+DOC 0: recorded range 0.7–1 mg; midpoint 0.000850 g; LOOCV estimate 0.000000 g; absolute error 0.000850 g
+DOC 7: recorded range 10–15 mg; midpoint 0.012500 g; LOOCV estimate 0.147540 g; absolute error 0.135040 g
+DOC 14: recorded range 80–250 mg; midpoint 0.165000 g; LOOCV estimate 0.380908 g; absolute error 0.215908 g
+DOC 21: recorded range 0.6–0.8 g; midpoint 0.700000 g; LOOCV estimate 0.544716 g; absolute error 0.155284 g
+DOC 30: recorded range 0.8–1 g; midpoint 0.900000 g; LOOCV estimate 0.856909 g; absolute error 0.043091 g
+DOC 45: recorded range 1.2–1.5 g; midpoint 1.350000 g; LOOCV estimate 1.385844 g; absolute error 0.035844 g
+
+LIMITATIONS
+------------------------------------------------------------
+- Only six growth observations are available.
+- Recorded targets are midpoints of reported ranges, not exact means.
+- Leave-one-out metrics are unstable with this very small dataset.
+- The model uses DOC only and does not learn sensor or feeding effects.
+- These results do not establish reliable predictive accuracy.
+- Do not use this prototype for farm operation or harvest decisions.
+- Interpret estimates only within the observed DOC range.
+
+GENERATED FILES
+------------------------------------------------------------
+C:\Users\sijey\AndroidStudioProjects\PrawnHub_V2\tools\data\growth_baseline_actual_vs_loo.png
+C:\Users\sijey\AndroidStudioProjects\PrawnHub_V2\tools\data\growth_baseline_prediction_errors.png
+C:\Users\sijey\AndroidStudioProjects\PrawnHub_V2\tools\data\growth_baseline_evaluation_report.txt

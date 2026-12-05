@@ -1,0 +1,8 @@
+sampling_date_ph,culture_day,sample_size_prawns,minWeightG,maxWeightG,reported_range,weight_target_provenance,weight_target_semantics
+2026-10-01,0,5,0.0007,0.001,0.7–1 mg,farm_manual_representative_sample_range,observed_low_high_range_of_five_representative_prawns_not_mean
+2026-10-08,7,5,0.01,0.015,10–15 mg,farm_manual_representative_sample_range,observed_low_high_range_of_five_representative_prawns_not_mean
+2026-10-15,14,5,0.08,0.25,80–250 mg,farm_manual_representative_sample_range,observed_low_high_range_of_five_representative_prawns_not_mean
+2026-10-22,21,5,0.6,0.8,0.6–0.8 g,farm_manual_representative_sample_range,observed_low_high_range_of_five_representative_prawns_not_mean
+2026-10-31,30,5,0.8,1.0,0.8–1 g,farm_manual_representative_sample_range,observed_low_high_range_of_five_representative_prawns_not_mean
+2026-11-07,37,5,1.2,1.5,1.2–1.5 g,farm_manual_representative_sample_range,observed_low_high_range_of_five_representative_prawns_not_mean
+2026-11-15,45,5,2.5,3.0,2.5–3.0 g,farm_manual_representative_sample_range,observed_low_high_range_of_five_representative_prawns_not_mean

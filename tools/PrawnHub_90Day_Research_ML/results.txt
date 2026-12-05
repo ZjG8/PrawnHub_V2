@@ -1,0 +1,18 @@
+﻿PrawnHub 90-Day Research ML - verification results
+Source: published study dataset; not PrawnHub farm data.
+Model: RandomForestRegressor (300 trees, random_state 2026); 24 published group means; DOC support 0 through 90.
+Probe treatment: 20 pcs/m2, probiotics=Yes.
+DOC | Predicted published-group mean body weight (g) | Repeat check
+0 | 0.728467 | identical
+30 | 4.674733 | identical
+45 | 8.641167 | identical
+60 | 13.605700 | identical
+75 | 19.906800 | identical
+90 | 24.590300 | identical
+
+Chronological holdout: train DOCs 0,30,45,60 (16 rows); test DOCs 75,90 (8 rows), all four groups held together by DOC.
+MAE=8.138883 g; RMSE=8.595453 g; R2=-5.318465.
+Negative R2 indicates poor holdout fit. Metrics are descriptive only: two test dates from four ponds in one study.
+Checks passed: saved model load, DOC0/30/45/60/75/90 predictions, repeat determinism, positive outputs, DOC91 rejection, all four treatments included.
+Streamlit smoke check passed: app returned HTTP 200 and health endpoint returned ok.
+

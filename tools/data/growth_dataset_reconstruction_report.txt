@@ -1,0 +1,40 @@
+PRAWNHUB SENSOR DATA RECONSTRUCTION REPORT
+=======================================================
+
+Original dataset: prawnhub_growth_dataset_v1.csv
+Reconstructed dataset: prawnhub_growth_dataset_reconstructed_v1.csv
+
+RECONSTRUCTED DATES
+-------------------------------------------------------
+Date: 2026-10-08
+Culture day: 7
+Temperature: 28.12186
+TDS: 18.07
+Turbidity: 0.6
+Water level: 3.34768
+Original record count: UNKNOWN
+Raw records available: NO
+Provenance: User-confirmed reconstruction
+
+Date: 2026-10-15
+Culture day: 14
+Temperature: 28.12186
+TDS: 18.07
+Turbidity: 0.6
+Water level: 3.34768
+Original record count: UNKNOWN
+Raw records available: NO
+Provenance: User-confirmed reconstruction
+
+IMPORTANT DATA LIMITATIONS
+-------------------------------------------------------
+- The original dataset was not modified.
+- October 8 and October 15 values were reconstructed using the October 1 reference values.
+- The user confirms that physical readings existed on both dates and had the same values as October 1.
+- Original record counts for those dates are unknown.
+- Original raw records are unavailable and were not recovered.
+- Reconstructed values are not independently verified.
+- Do not treat reconstructed values as recovered raw measurements.
+- This reconstruction does not establish sensor effects on growth.
+
+The reconstructed dataset is for exploratory analysis only.

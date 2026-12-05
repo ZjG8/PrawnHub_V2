@@ -217,9 +217,14 @@ String getTimestamp() {
 
 unsigned long getUnixTime() {
   if (!rtcAvailable) {
-    return millis() / 1000UL;
+    // Uptime is not a Unix timestamp. Do not publish it as an epoch.
+    return 0;
   }
-  return rtc.now().unixtime();
+  // The DS3231 is maintained as Philippine wall time by this installation.
+  // RTClib's unixtime() treats its timezone-free fields as UTC, so convert
+  // that local wall time to the corresponding UTC Unix instant before upload.
+  const unsigned long PHILIPPINE_UTC_OFFSET_SECONDS = 8UL * 60UL * 60UL;
+  return rtc.now().unixtime() - PHILIPPINE_UTC_OFFSET_SECONDS;
 }
 
 String getReadableDate() {
@@ -315,7 +320,8 @@ bool writeFeederStatus(bool active) {
 bool writeCommandStatus(const String &status) {
   if (!Firebase.ready()) { Serial.println("[FEEDER][Firebase] Cannot acknowledge command: Firebase is not ready."); return false; }
   if (!Firebase.RTDB.setString(&fbdo, "/ShrimpHub/feeder/commandStatus", status)) return feederWriteFailed("command status " + status);
-  if (!Firebase.RTDB.setInt(&fbdo, "/ShrimpHub/feeder/lastCommandTime", (int)getUnixTime())) return feederWriteFailed("last command time");
+  unsigned long unixTime = getUnixTime();
+  if (unixTime > 0 && !Firebase.RTDB.setInt(&fbdo, "/ShrimpHub/feeder/lastCommandTime", (int)unixTime)) return feederWriteFailed("last command time");
   Serial.println("[FEEDER] Command status: " + status);
   return true;
 }
@@ -330,6 +336,7 @@ bool writeFeedResult(int stepsCount, const String &type) {
   if (!Firebase.ready()) { Serial.println("[FEEDER][Firebase] Motor completed but result cannot be written: Firebase is not ready."); return false; }
 
   unsigned long unixTime = getUnixTime();
+  if (unixTime == 0) { Serial.println("[FEEDER][Firebase] Skipping timestamped feed result because the RTC is unavailable."); return false; }
   String date = getReadableDate();
   String logKey = "/ShrimpHub/feedLogs/log_" + String(unixTime) + "_" + String(millis());
 
@@ -368,8 +375,9 @@ void finishFeeding() {
   bool resultWritten = writeFeedResult(activeFeedAmount, activeFeedType);
   bool stoppedWritten = writeFeederStatus(false);
   writeCommandStatus(resultWritten && stoppedWritten ? "completed" : "failed");
-  if (clearFeedNow("motor completion") && Firebase.ready()) {
-    logHistoryRecord("feed", 1.0, "feed dispensed", getTimestamp());
+  unsigned long unixTime = getUnixTime();
+  if (clearFeedNow("motor completion") && Firebase.ready() && unixTime > 0) {
+    logHistoryRecord("feed", 1.0, "feed dispensed", String(unixTime));
   }
   activeFeedAmount = 0;
   feedStepsRemaining = 0;
@@ -416,14 +424,14 @@ void checkAmmoniaRisk() {
   if (risk) {
     Serial.println("[ALERT] HIGH AMMONIA RISK! Activating filter and pump.");
     setFirebaseBool("/alerts/ammonia_risk", true);
-    setFirebaseBool("/ShrimpHub/control/filter", true);
-    setFirebaseBool("/ShrimpHub/control/pump1", true);
+    setFirebaseBool("/ShrimpHub/control/requests/filter", true);
+    setFirebaseBool("/ShrimpHub/control/requests/pump1", true);
     setRelay(RELAY_FILTER, true);
     setRelay(RELAY_PUMP, true);
   } else if (clear) {
     setFirebaseBool("/alerts/ammonia_risk", false);
-    setFirebaseBool("/ShrimpHub/control/filter", false);
-    setFirebaseBool("/ShrimpHub/control/pump1", false);
+    setFirebaseBool("/ShrimpHub/control/requests/filter", false);
+    setFirebaseBool("/ShrimpHub/control/requests/pump1", false);
     setRelay(RELAY_FILTER, false);
     setRelay(RELAY_PUMP, false);
   }
@@ -433,7 +441,7 @@ void checkOverflow() {
   if (waterLevel > overflow_limit) {
     Serial.println("[ALERT] WATER LEVEL LOW! Activating pump.");
     setFirebaseBool("/alerts/overflow_risk", true);
-    setFirebaseBool("/ShrimpHub/control/pump1", true);
+    setFirebaseBool("/ShrimpHub/control/requests/pump1", true);
     setRelay(RELAY_PUMP, true);
   } else {
     setFirebaseBool("/alerts/overflow_risk", false);
@@ -530,6 +538,7 @@ void pushSensorData() {
   }
 
   String ts = getTimestamp();
+  unsigned long unixTime = getUnixTime();
   Firebase.RTDB.setFloat(&fbdo, "/aquarium/temp_val", temperature);
   Firebase.RTDB.setFloat(&fbdo, "/aquarium/tds_val", tdsValue);
   Firebase.RTDB.setFloat(&fbdo, "/aquarium/turb_val", turbidityValue);
@@ -543,18 +552,23 @@ void pushSensorData() {
   Firebase.RTDB.setFloat(&fbdo, "/ShrimpHub/turbidity", turbidityValue);
   Firebase.RTDB.setFloat(&fbdo, "/ShrimpHub/waterLevel", waterLevel);
   Firebase.RTDB.setBool(&fbdo, "/ShrimpHub/sensors_active", true);
-  Firebase.RTDB.setString(&fbdo, "/ShrimpHub/sensors_last_update", String(getUnixTime()));
+  if (unixTime > 0) Firebase.RTDB.setString(&fbdo, "/ShrimpHub/sensors_last_update", String(unixTime));
 
   bool tempAlert = (temperature > max_temp || temperature < min_temp);
   bool salAlert = (tdsValue < min_sal || tdsValue > max_sal);
   bool turbidityAlert = (turbidityValue > max_turb);
   bool waterAlert = (waterLevel > overflow_limit);
 
-  logHistoryRecord("temp", temperature, statusText(tempAlert), ts);
-  logHistoryRecord("salinity", tdsValue, statusText(salAlert), ts);
-  logHistoryRecord("turbidity", turbidityValue, statusText(turbidityAlert), ts);
-  logHistoryRecord("water_level", waterLevel, statusText(waterAlert), ts);
-  logGrowthHistory(getUnixTime(), temperature, tdsValue, turbidityValue, waterLevel);
+  if (unixTime > 0) {
+    String historyTimestamp = String(unixTime);
+    logHistoryRecord("temp", temperature, statusText(tempAlert), historyTimestamp);
+    logHistoryRecord("salinity", tdsValue, statusText(salAlert), historyTimestamp);
+    logHistoryRecord("turbidity", turbidityValue, statusText(turbidityAlert), historyTimestamp);
+    logHistoryRecord("water_level", waterLevel, statusText(waterAlert), historyTimestamp);
+    logGrowthHistory(unixTime, temperature, tdsValue, turbidityValue, waterLevel);
+  } else {
+    Serial.println("[History] Skipping timestamped history writes because the RTC is unavailable.");
+  }
 
   Serial.println("[Firebase] Data pushed at: " + ts);
 }
@@ -651,17 +665,17 @@ void initializeScheduleDefaults() {
 
 void readControlFromFirebase() {
   if (!Firebase.ready()) return;
-  if (Firebase.RTDB.getBool(&fbdo, "/ShrimpHub/control/pump1")) {
-    setRelay(RELAY_PUMP, fbdo.boolData());
+  if (Firebase.RTDB.getBool(&fbdo, "/ShrimpHub/control/requests/pump1")) {
+    setRelay(RELAY_PUMP, fbdo.boolData()); Firebase.RTDB.setBool(&fbdo, "/ShrimpHub/control/status/pump1", fbdo.boolData());
   }
-  if (Firebase.RTDB.getBool(&fbdo, "/ShrimpHub/control/pump2")) {
-    setRelay(RELAY_PUMP2, fbdo.boolData());
+  if (Firebase.RTDB.getBool(&fbdo, "/ShrimpHub/control/requests/pump2")) {
+    setRelay(RELAY_PUMP2, fbdo.boolData()); Firebase.RTDB.setBool(&fbdo, "/ShrimpHub/control/status/pump2", fbdo.boolData());
   }
-  if (Firebase.RTDB.getBool(&fbdo, "/ShrimpHub/control/filter")) {
-    setRelay(RELAY_FILTER, fbdo.boolData());
+  if (Firebase.RTDB.getBool(&fbdo, "/ShrimpHub/control/requests/filter")) {
+    setRelay(RELAY_FILTER, fbdo.boolData()); Firebase.RTDB.setBool(&fbdo, "/ShrimpHub/control/status/filter", fbdo.boolData());
   }
-  if (Firebase.RTDB.getBool(&fbdo, "/ShrimpHub/control/aerator")) {
-    setRelay(RELAY_AERATOR, fbdo.boolData());
+  if (Firebase.RTDB.getBool(&fbdo, "/ShrimpHub/control/requests/aerator")) {
+    setRelay(RELAY_AERATOR, fbdo.boolData()); Firebase.RTDB.setBool(&fbdo, "/ShrimpHub/control/status/aerator", fbdo.boolData());
   }
 }
 
