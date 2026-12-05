@@ -2,23 +2,22 @@ package com.example.prawnhub_v2;
 
 /** Provisional culture-duration estimator; it does not measure biological growth or harvest readiness. */
 public final class GrowthStageEstimator {
-    private static final long DAY_MILLIS = 86_400_000L;
-    public static final String METHOD = "Method: provisional DOC rule-based estimate (not a biological or ML prediction)";
+    public static final String METHOD = "Stage is based on elapsed culture days only; it is not a biological maturity assessment.";
 
     private GrowthStageEstimator() { }
 
     public static Result estimate(long startMillis, long nowMillis, String cultureStatus) {
         if (startMillis <= 0L) return Result.unavailable("Prediction Status: Start date is missing or invalid.");
-        if (startMillis > nowMillis) return Result.unavailable("Prediction Status: Start date cannot be in the future.");
         if (!"active".equalsIgnoreCase(cultureStatus)) {
             return Result.unavailable("Prediction Status: Culture is " + (cultureStatus == null || cultureStatus.isEmpty() ? "not active" : cultureStatus) + ".");
         }
-        long elapsed = (nowMillis - startMillis) / DAY_MILLIS;
-        if (elapsed > Integer.MAX_VALUE) return Result.unavailable("Prediction Status: DOC value is inconsistent.");
-        int doc = (int) elapsed;
-        String stage = doc <= 30 ? "Nursery / Early Development"
-                : doc <= 60 ? "Juvenile / Early Grow-out"
-                : doc <= 90 ? "Grow-out / Subadult" : "Harvest Evaluation";
+        int doc = CultureProgressCalculator.daysOfCulture(startMillis, nowMillis);
+        if (doc < 0) return Result.unavailable(startMillis > nowMillis
+                ? "Prediction Status: Start date cannot be in the future."
+                : "Prediction Status: DOC value is invalid.");
+        String stage = doc <= 14 ? "Early Culture"
+                : doc <= 30 ? "Developing Culture"
+                : doc <= 45 ? "Late Culture" : "Beyond Experimental Model Range";
         return new Result(true, doc, stage, "Prediction Status: Provisional DOC category only.");
     }
 

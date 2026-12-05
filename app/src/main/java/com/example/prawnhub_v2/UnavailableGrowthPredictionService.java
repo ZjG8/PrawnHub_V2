@@ -1,12 +1,11 @@
 package com.example.prawnhub_v2;
 
-/** Default service until a trained, evaluated model and its preprocessing contract are supplied. */
+/** Fail-closed Growth inference until an approved culture-disjoint model is supplied. */
 public final class UnavailableGrowthPredictionService implements GrowthPredictionService {
+    static final String UNAVAILABLE_REASON = "Experimental sample-range prediction unavailable: no trusted culture-disjoint endpoint model is configured; the six available observations represent one culture only.";
+
     @Override
     public PredictionResult predict(PredictionInput input) {
-        if (input.history.isEmpty()) {
-            return PredictionResult.unavailable("ML prediction unavailable: no trained model is configured; sensor history is also unavailable.");
-        }
-        return PredictionResult.unavailable("ML prediction unavailable: no trained model is configured in this app build.");
+        return PredictionResult.unavailable(UNAVAILABLE_REASON);
     }
 }

@@ -1,0 +1,1 @@
+{"functions":{"source":"firebase/functions"},"database":{"rules":"firebase/database.rules.json"},"emulators":{"database":{"port":9000},"ui":{"enabled":true,"port":4000}}}

@@ -312,7 +312,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="4dp"
-                    android:text="Drain Pump"
+                    android:text="Drain Water"
                     android:textColor="@color/text_primary" />
             </LinearLayout>
 
@@ -339,6 +339,14 @@
                     android:text="Status: Ready"
                     android:textColor="@color/text_primary"
                     android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/feedScheduleText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Automatic schedule: Loading..."
+                    android:textColor="@color/text_secondary" />
 
                 <TextView
                     android:id="@+id/lastFeedText"

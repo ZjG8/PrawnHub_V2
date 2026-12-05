@@ -22,6 +22,7 @@ import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+import com.google.firebase.functions.FirebaseFunctions;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,10 +36,7 @@ public class ManageUsersActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (!"admin".equalsIgnoreCase(SessionStore.getRole(this))) {
-            finish();
-            return;
-        }
+        if (!"admin".equalsIgnoreCase(SessionStore.getRole(this))) { finish(); return; }
         setContentView(R.layout.activity_manage_users);
 
         searchInput = findViewById(R.id.searchInput);
@@ -46,7 +44,7 @@ public class ManageUsersActivity extends AppCompatActivity {
         Button backButton = findViewById(R.id.backButton);
         Button addUserButton = findViewById(R.id.addUserButton);
         backButton.setOnClickListener(v -> finish());
-        addUserButton.setOnClickListener(v -> showAddUserDialog());
+        addUserButton.setOnClickListener(v -> showAddUserDialog(addUserButton));
         searchInput.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) { renderUsers(); }
@@ -102,24 +100,18 @@ public class ManageUsersActivity extends AppCompatActivity {
     }
 
     private void editUser(AdminUserRecord user) {
-        String[] roles = {"admin", "farmer"};
-        new AlertDialog.Builder(this)
-                .setTitle("Assign Role")
-                .setItems(roles, (dialog, which) -> FirebaseDatabase.getInstance().getReference()
-                        .child("users").child(user.uid).child("role").setValue(roles[which]))
-                .show();
+        Toast.makeText(this, "Roles are managed by the secured backend.", Toast.LENGTH_LONG).show();
     }
 
     private void toggleStatus(AdminUserRecord user) {
-        String next = "active".equalsIgnoreCase(user.status) ? "disabled" : "active";
-        FirebaseDatabase.getInstance().getReference().child("users").child(user.uid).child("status").setValue(next);
+        Toast.makeText(this, "Account status is managed by the secured backend.", Toast.LENGTH_LONG).show();
     }
 
     private void deleteUser(AdminUserRecord user) {
-        FirebaseDatabase.getInstance().getReference().child("users").child(user.uid).removeValue();
+        Toast.makeText(this, "Account removal is managed by the secured backend.", Toast.LENGTH_LONG).show();
     }
 
-    private void showAddUserDialog() {
+    private void showAddUserDialog(Button addUserButton) {
         LinearLayout form = new LinearLayout(this);
         form.setOrientation(LinearLayout.VERTICAL);
         form.setPadding(32, 16, 32, 0);
@@ -128,11 +120,6 @@ public class ManageUsersActivity extends AppCompatActivity {
         emailInput.setHint("Email");
         emailInput.setInputType(InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         form.addView(emailInput);
-
-        EditText dateInput = new EditText(this);
-        dateInput.setHint("Registered At");
-        dateInput.setText("now");
-        form.addView(dateInput);
 
         Spinner roleSpinner = new Spinner(this);
         roleSpinner.setAdapter(new android.widget.ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, new String[]{"admin", "farmer"}));
@@ -152,15 +139,18 @@ public class ManageUsersActivity extends AppCompatActivity {
                         Toast.makeText(this, "Email is required.", Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    DatabaseReference usersRef = FirebaseDatabase.getInstance().getReference().child("users").push();
-                    AdminUserRecord record = new AdminUserRecord(
-                            usersRef.getKey(),
-                            email,
-                            roleSpinner.getSelectedItem().toString(),
-                            statusSpinner.getSelectedItem().toString(),
-                            dateInput.getText().toString().equals("now") ? String.valueOf(System.currentTimeMillis()) : dateInput.getText().toString()
-                    );
-                    usersRef.setValue(record);
+                    String status = statusSpinner.getSelectedItem().toString();
+                    java.util.Map<String, Object> request = new java.util.HashMap<>();
+                    request.put("email", email);
+                    request.put("role", roleSpinner.getSelectedItem().toString());
+                    request.put("enabled", "active".equals(status));
+                    addUserButton.setEnabled(false);
+                    FirebaseFunctions.getInstance().getHttpsCallable("provisionAccount").call(request)
+                            .addOnSuccessListener(result -> Toast.makeText(this,
+                                    "Account provisioned. Ask the user to use Forgot Password to set a password.", Toast.LENGTH_LONG).show())
+                            .addOnFailureListener(error -> Toast.makeText(this,
+                                    "Account provisioning failed: " + error.getLocalizedMessage(), Toast.LENGTH_LONG).show())
+                            .addOnCompleteListener(task -> addUserButton.setEnabled(true));
                 })
                 .show();
     }

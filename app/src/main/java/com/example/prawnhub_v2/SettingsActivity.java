@@ -1,6 +1,7 @@
 package com.example.prawnhub_v2;
 
 import android.content.Intent;
+import android.app.AlertDialog;
 import android.app.TimePickerDialog;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -33,6 +34,7 @@ public class SettingsActivity extends BaseNavActivity {
     private DatabaseReference rootRef;
     private DatabaseReference settingsRef;
     private DatabaseReference thresholdsRef;
+    private DatabaseReference controlRef;
     private EditText feedTimeInput;
     private EditText feedIntervalInput;
     private RangeSlider temperatureRangeSlider;
@@ -56,6 +58,9 @@ public class SettingsActivity extends BaseNavActivity {
     private RadioGroup themeRadioGroup;
     private boolean isAdminMode;
     private boolean applyingThemeSelection = false;
+    private TextView emergencyStatusText;
+    private Button emergencyButton;
+    private boolean emergencyCommandPending;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -70,6 +75,7 @@ public class SettingsActivity extends BaseNavActivity {
         rootRef = FirebaseDatabase.getInstance().getReference();
         settingsRef = rootRef.child("settings");
         thresholdsRef = rootRef.child("thresholds");
+        controlRef = rootRef.child("ShrimpHub").child("control");
         bindViews();
         applyRoleMode();
         bindThresholdSliders();
@@ -104,12 +110,15 @@ public class SettingsActivity extends BaseNavActivity {
         saveButton = findViewById(R.id.saveSettingsButton);
         logoutButton = findViewById(R.id.logoutButton);
         aboutButton = findViewById(R.id.aboutButton);
+        emergencyStatusText = findViewById(R.id.emergencyStatusText);
+        emergencyButton = findViewById(R.id.emergencyButton);
 
         feedTimeInput.setOnClickListener(view -> showTimePicker());
         backButton.setOnClickListener(view -> finish());
         saveButton.setOnClickListener(view -> saveSettings());
         logoutButton.setOnClickListener(view -> logout());
         aboutButton.setOnClickListener(view -> startActivity(new Intent(this, AboutActivity.class)));
+        emergencyButton.setOnClickListener(view -> showEmergencyActions());
         pushSwitch.setOnCheckedChangeListener((button, checked) -> saveNotificationPreferencesLocally());
         vibrateSwitch.setOnCheckedChangeListener((button, checked) -> saveNotificationPreferencesLocally());
         soundSwitch.setOnCheckedChangeListener((button, checked) -> saveNotificationPreferencesLocally());
@@ -119,6 +128,48 @@ public class SettingsActivity extends BaseNavActivity {
             }
             ThemePreference.saveThemeMode(this, themeModeFromRadioId(checkedId));
         });
+    }
+
+    private void showEmergencyActions() {
+        String[] actions = {"Turn Filter ON", "Turn Salt Water ON", "Turn Fresh Water ON", "Turn Drain Water ON"};
+        String[] keys = {"aerator", "filter", "pump1", "pump2"};
+        new AlertDialog.Builder(this).setTitle("Choose emergency action")
+                .setItems(actions, (dialog, which) -> confirmEmergencyAction(keys[which], actions[which]))
+                .setNegativeButton("CANCEL", null).show();
+    }
+
+    private void confirmEmergencyAction(String key, String label) {
+        new AlertDialog.Builder(this).setTitle("Confirm emergency action")
+                .setMessage(label + "? This submits a request to the ESP32. The app cannot confirm physical operation.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Send request", (dialog, which) -> submitEmergencyAction(key, label)).show();
+    }
+
+    private void submitEmergencyAction(String key, String label) {
+        if (emergencyCommandPending) return;
+        emergencyCommandPending = true;
+        emergencyButton.setEnabled(false);
+        emergencyStatusText.setText("Submitting " + label + "…");
+        controlRef.child("requests").child(key).setValue(true)
+                .addOnSuccessListener(unused -> {
+                    emergencyStatusText.setText("Command submitted. Checking ESP32 status…");
+                    controlRef.child("status").child(key).get().addOnCompleteListener(task -> {
+                        emergencyCommandPending = false;
+                        emergencyButton.setEnabled(true);
+                        if (!task.isSuccessful()) {
+                            emergencyStatusText.setText("Command submitted; ESP32 status unavailable. Device may be offline.");
+                            return;
+                        }
+                        Boolean reported = task.getResult().getValue(Boolean.class);
+                        String status = reported == null ? "not reported" : (reported ? "ON" : "OFF");
+                        emergencyStatusText.setText("Command submitted. Current ESP32 reported relay state: " + status + ". Physical operation is not confirmed.");
+                    });
+                })
+                .addOnFailureListener(error -> {
+                    emergencyCommandPending = false;
+                    emergencyButton.setEnabled(true);
+                    emergencyStatusText.setText("Command failed: " + error.getLocalizedMessage());
+                });
     }
 
     private void applyRoleMode() {

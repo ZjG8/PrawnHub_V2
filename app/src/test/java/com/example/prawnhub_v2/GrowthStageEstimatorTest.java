@@ -9,10 +9,12 @@ public class GrowthStageEstimatorTest {
     private static final long DAY = 86_400_000L;
     @Test public void classifiesDocBoundaries() {
         long start = DAY;
-        assertEquals("Nursery / Early Development", GrowthStageEstimator.estimate(start, start + 30 * DAY, "active").stage);
-        assertEquals("Juvenile / Early Grow-out", GrowthStageEstimator.estimate(start, start + 31 * DAY, "active").stage);
-        assertEquals("Grow-out / Subadult", GrowthStageEstimator.estimate(start, start + 61 * DAY, "active").stage);
-        assertEquals("Harvest Evaluation", GrowthStageEstimator.estimate(start, start + 91 * DAY, "active").stage);
+        assertEquals("Early Culture", GrowthStageEstimator.estimate(start, start + 14 * DAY, "active").stage);
+        assertEquals("Developing Culture", GrowthStageEstimator.estimate(start, start + 15 * DAY, "active").stage);
+        assertEquals("Developing Culture", GrowthStageEstimator.estimate(start, start + 30 * DAY, "active").stage);
+        assertEquals("Late Culture", GrowthStageEstimator.estimate(start, start + 31 * DAY, "active").stage);
+        assertEquals("Late Culture", GrowthStageEstimator.estimate(start, start + 45 * DAY, "active").stage);
+        assertEquals("Beyond Experimental Model Range", GrowthStageEstimator.estimate(start, start + 46 * DAY, "active").stage);
     }
     @Test public void rejectsFutureAndInactiveCulture() {
         assertFalse(GrowthStageEstimator.estimate(101 * DAY, 100 * DAY, "active").available);

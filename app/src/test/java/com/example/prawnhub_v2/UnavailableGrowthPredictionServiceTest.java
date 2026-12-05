@@ -14,6 +14,8 @@ public class UnavailableGrowthPredictionServiceTest {
                 new GrowthPredictionService.PredictionInput(12, 90, Collections.emptyList()));
 
         assertFalse(result.available);
-        assertTrue(result.message.contains("no trained model"));
+        assertTrue(result.message.contains("sample-range prediction unavailable"));
+        assertTrue(result.message.contains("culture-disjoint endpoint model"));
+        assertTrue(result.message.contains("one culture only"));
     }
 }
