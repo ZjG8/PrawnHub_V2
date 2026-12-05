@@ -2,6 +2,7 @@ package com.example.prawnhub_v2;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -29,6 +30,9 @@ public class AdminDashboardActivity extends androidx.appcompat.app.AppCompatActi
     private DatabaseReference settingsRef;
     private ValueEventListener temperatureListener, salinityListener, waterLevelListener, turbidityListener;
     private ValueEventListener feedingSettingsListener;
+    private ValueEventListener growthListener;
+    private DatabaseReference growthRef;
+    private boolean growthMeasurementMigrationInProgress;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,6 +43,10 @@ public class AdminDashboardActivity extends androidx.appcompat.app.AppCompatActi
             openRoleSelection();
             return;
         }
+        initialize();
+    }
+
+    private void initialize() {
         setContentView(R.layout.activity_admin_dashboard);
 
         bindViews();
@@ -49,6 +57,7 @@ public class AdminDashboardActivity extends androidx.appcompat.app.AppCompatActi
         waterLevelRef = shrimpHubRef.child("waterLevel");
         turbidityRef = shrimpHubRef.child("turbidity");
         settingsRef = FirebaseDatabase.getInstance().getReference().child("settings");
+        growthRef = FirebaseDatabase.getInstance().getReference().child("growth");
     }
 
     @Override
@@ -56,6 +65,7 @@ public class AdminDashboardActivity extends androidx.appcompat.app.AppCompatActi
         super.onStart();
         listenToSensorSummary();
         listenToFeedingSettings();
+        listenToGrowthMigration();
     }
 
     @Override
@@ -64,6 +74,10 @@ public class AdminDashboardActivity extends androidx.appcompat.app.AppCompatActi
         if (feedingSettingsListener != null) {
             settingsRef.removeEventListener(feedingSettingsListener);
             feedingSettingsListener = null;
+        }
+        if (growthListener != null) {
+            growthRef.removeEventListener(growthListener);
+            growthListener = null;
         }
         super.onStop();
     }
@@ -152,6 +166,54 @@ public class AdminDashboardActivity extends androidx.appcompat.app.AppCompatActi
         settingsRef.addValueEventListener(feedingSettingsListener);
     }
 
+    private void listenToGrowthMigration() {
+        if (growthListener != null) return;
+        growthListener = new ValueEventListener() {
+            @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
+                String status = getString(snapshot, "status", "");
+                String startDate = getString(snapshot, "start_date", "");
+                DataSnapshot latest = snapshot.child("latest_measurement");
+                String weightDate = getString(latest, "measurement_date", "");
+                int weightDoc = getNumber(latest, "culture_day", -1).intValue();
+                double minimum = getNumber(latest, "minimum_grams", Double.NaN).doubleValue();
+                double maximum = getNumber(latest, "maximum_grams", Double.NaN).doubleValue();
+                String measuredStatus = getString(latest, "status", "");
+                String classification = getString(latest, "classification", "");
+                boolean active = "active".equalsIgnoreCase(status);
+                boolean promote = active && VerifiedLatestGrowthMeasurement.shouldReplace(
+                        startDate, weightDate, weightDoc, minimum, maximum, measuredStatus, classification);
+                if (promote) persistVerifiedMeasurement();
+            }
+
+            @Override public void onCancelled(@NonNull DatabaseError error) {
+                Log.w("PrawnHubGrowth", "Verified growth measurement sync check failed.", error.toException());
+            }
+        };
+        growthRef.addValueEventListener(growthListener);
+    }
+
+    private void persistVerifiedMeasurement() {
+        if (growthMeasurementMigrationInProgress) return;
+        growthMeasurementMigrationInProgress = true;
+        long measuredAt = CultureProgressCalculator.parseStartDate(
+                VerifiedLatestGrowthMeasurement.MEASUREMENT_DATE);
+        growthRef.child("latest_measurement")
+                .setValue(VerifiedLatestGrowthMeasurement.toFirebaseValue(measuredAt))
+                .addOnCompleteListener(task -> {
+                    growthMeasurementMigrationInProgress = false;
+                    if (!task.isSuccessful()) {
+                        Toast.makeText(this,
+                                "Verified growth measurement could not be written to Firebase. Check admin access and database rules.",
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
+    private Number getNumber(DataSnapshot snapshot, String key, double fallback) {
+        Object value = snapshot.child(key).getValue();
+        return value instanceof Number ? (Number) value : fallback;
+    }
+
     private float getFloat(DataSnapshot snapshot, String key, float fallback) {
         Object value = key.isEmpty() ? snapshot.getValue() : snapshot.child(key).getValue();
         if (value instanceof Number) {
@@ -175,7 +237,6 @@ public class AdminDashboardActivity extends androidx.appcompat.app.AppCompatActi
     private void logout() {
         SessionStore.clear(this);
         FirebaseAuth.getInstance().signOut();
-        FirebaseDatabase.getInstance().getReference().child("auth").child("session").setValue("logged_out");
         openRoleSelection();
     }
 

@@ -2,6 +2,15 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+val growthHistoryAssetsDir = layout.buildDirectory.dir("generated/growth-history-assets")
+val prepareGrowthHistoryAssets = tasks.register<Copy>("prepareGrowthHistoryAssets") {
+    from(rootProject.file("tools/data/prawnhub_ml_training_dataset.csv"))
+    from(rootProject.file("tools/data/prawnhub_verified_growth_dataset_v1.csv"))
+    from(rootProject.file("tools/data/farm_harvest_outcome_ledger_v1.csv"))
+    from(rootProject.file("tools/data/prawnhub_harvest_research_contract_v1.json"))
+    into(growthHistoryAssetsDir.map { it.dir("ml") })
+}
+
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
@@ -37,6 +46,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    sourceSets.getByName("main").assets.directories.add(growthHistoryAssetsDir.get().asFile.absolutePath)
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(prepareGrowthHistoryAssets)
 }
 
 dependencies {
@@ -47,6 +61,7 @@ dependencies {
     implementation("com.google.firebase:firebase-auth:22.3.1")
     implementation("com.google.firebase:firebase-database:20.3.1")
     implementation("com.google.firebase:firebase-messaging:23.4.1")
+    implementation("com.google.firebase:firebase-functions:20.4.0")
     implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
